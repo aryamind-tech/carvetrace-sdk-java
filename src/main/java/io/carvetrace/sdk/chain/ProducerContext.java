@@ -64,6 +64,36 @@ public interface ProducerContext extends Closeable {
                            List<EventHash> intendedAfter) throws IOException;
 
     /**
+     * Full-form write : sign and chain an event with explicit {@code schemaHash} (which IS in the
+     * canonical preimage) and an OPTIONAL {@code idempotencyToken} (which is NOT in the preimage —
+     * it is only used by the implementation's dedup side-index, when present).
+     *
+     * <p>v0.1 conflated the dedup token with the schemaHash via a positional bug in
+     * {@link io.carvetrace.sdk.pro.producer.EventProducer.WriteRequestBuilder#send()} : the token
+     * was passed into the schemaHash slot, silently changing every signed event's canonical hash.
+     * v0.1.1 separates the two concerns at the SDK level.
+     *
+     * <p>Default implementation : ignores {@code idempotencyToken} entirely and delegates to the
+     * 4-arg {@link #writeEvent(byte[], String, byte[], List)} — preserving v0.1 behaviour for
+     * impls that have not been migrated. Implementations that support dedup SHOULD override this
+     * method to record the token in a side index ; they MUST NEVER pass the token into
+     * {@code HashComputer.preimage(...)}.
+     *
+     * @param payload event body bytes (required)
+     * @param eventType opaque domain label for the F-STORE-QUERY-1 type index ; empty string to skip
+     * @param schemaHash 32-byte SHA-256 of the schema descriptor — bound into the canonical preimage
+     * @param intendedAfter causal predecessors (may be empty list, never null)
+     * @param idempotencyToken optional dedup key ; {@code null} to skip the dedup index entirely
+     */
+    default WriteResult writeEvent(byte[] payload, String eventType, byte[] schemaHash,
+                                   List<EventHash> intendedAfter, byte[] idempotencyToken)
+            throws IOException {
+        // Default : ignore the token, preserve v0.1 behaviour. Impls that know how to dedup
+        // should override and record the token in a side index.
+        return writeEvent(payload, eventType, schemaHash, intendedAfter);
+    }
+
+    /**
      * Sign and chain an event whose payload is a {@link ContentRef} pointing at externally-stored
      * content. The chain stores ONLY the reference + content hash, not the bytes themselves.
      */
