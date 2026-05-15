@@ -4,8 +4,9 @@
  */
 package io.carvetrace.sdk.persistence;
 
-import static org.junit.jupiter.api.Assertions.*;
-
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import io.carvetrace.protocol.event.EventHash;
 import org.junit.jupiter.api.Test;
 
