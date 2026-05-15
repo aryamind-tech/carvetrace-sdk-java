@@ -31,12 +31,12 @@ import java.util.List;
  * modules : {@code carvetrace-sdk-adapter-rocksdb} (default), {@code carvetrace-sdk-adapter-jdbc},
  * etc.
  *
- * <p>The interface preserves the operational contract of the original
- * {@code io.onde.store.producer.ProducerContext} : single-writer per producerId/shardId,
- * compare-and-swap chain extension, deterministic hash + signature.
+ * <p>The interface preserves the operational contract of the original {@code
+ * io.onde.store.producer.ProducerContext} : single-writer per producerId/shardId, compare-and-swap
+ * chain extension, deterministic hash + signature.
  *
- * <p>This interface is the integration boundary that lets {@code EventProducer} (the fluent
- * SDK API) work against any backing store implementation.
+ * <p>This interface is the integration boundary that lets {@code EventProducer} (the fluent SDK
+ * API) work against any backing store implementation.
  *
  * @since 0.2.0 (REPACKAGING.FULL Step 1)
  */
@@ -48,45 +48,58 @@ public interface ProducerContext extends Closeable {
     /** Shard identifier within the producer (default 0 for single-shard producers). */
     int shardId();
 
-    /** Current chain head — the parent hash for the next write. {@link EventHash#GENESIS} when empty. */
+    /**
+     * Current chain head — the parent hash for the next write. {@link EventHash#GENESIS} when
+     * empty.
+     */
     EventHash currentHead();
 
     /**
      * Sign and chain a new event with the given payload. Returns the produced {@link CarveEvent}
-     * after it has been durably persisted to the backing store. Single-writer contract :
-     * concurrent calls from the same instance are serialised internally.
+     * after it has been durably persisted to the backing store. Single-writer contract : concurrent
+     * calls from the same instance are serialised internally.
      */
     WriteResult writeEvent(byte[] payload, byte[] schemaHash, List<EventHash> intendedAfter)
             throws IOException;
 
-    /** Same as {@link #writeEvent(byte[], byte[], List)} with an additional {@code eventType} for the F1 index. */
-    WriteResult writeEvent(byte[] payload, String eventType, byte[] schemaHash,
-                           List<EventHash> intendedAfter) throws IOException;
+    /**
+     * Same as {@link #writeEvent(byte[], byte[], List)} with an additional {@code eventType} for
+     * the F1 index.
+     */
+    WriteResult writeEvent(
+            byte[] payload, String eventType, byte[] schemaHash, List<EventHash> intendedAfter)
+            throws IOException;
 
     /**
      * Full-form write : sign and chain an event with explicit {@code schemaHash} (which IS in the
      * canonical preimage) and an OPTIONAL {@code idempotencyToken} (which is NOT in the preimage —
      * it is only used by the implementation's dedup side-index, when present).
      *
-     * <p>v0.1 conflated the dedup token with the schemaHash via a positional bug in
-     * {@link io.carvetrace.sdk.pro.producer.EventProducer.WriteRequestBuilder#send()} : the token
-     * was passed into the schemaHash slot, silently changing every signed event's canonical hash.
+     * <p>v0.1 conflated the dedup token with the schemaHash via a positional bug in {@link
+     * io.carvetrace.sdk.pro.producer.EventProducer.WriteRequestBuilder#send()} : the token was
+     * passed into the schemaHash slot, silently changing every signed event's canonical hash.
      * v0.1.1 separates the two concerns at the SDK level.
      *
      * <p>Default implementation : ignores {@code idempotencyToken} entirely and delegates to the
-     * 4-arg {@link #writeEvent(byte[], String, byte[], List)} — preserving v0.1 behaviour for
-     * impls that have not been migrated. Implementations that support dedup SHOULD override this
-     * method to record the token in a side index ; they MUST NEVER pass the token into
-     * {@code HashComputer.preimage(...)}.
+     * 4-arg {@link #writeEvent(byte[], String, byte[], List)} — preserving v0.1 behaviour for impls
+     * that have not been migrated. Implementations that support dedup SHOULD override this method
+     * to record the token in a side index ; they MUST NEVER pass the token into {@code
+     * HashComputer.preimage(...)}.
      *
      * @param payload event body bytes (required)
-     * @param eventType opaque domain label for the F-STORE-QUERY-1 type index ; empty string to skip
-     * @param schemaHash 32-byte SHA-256 of the schema descriptor — bound into the canonical preimage
+     * @param eventType opaque domain label for the F-STORE-QUERY-1 type index ; empty string to
+     *     skip
+     * @param schemaHash 32-byte SHA-256 of the schema descriptor — bound into the canonical
+     *     preimage
      * @param intendedAfter causal predecessors (may be empty list, never null)
      * @param idempotencyToken optional dedup key ; {@code null} to skip the dedup index entirely
      */
-    default WriteResult writeEvent(byte[] payload, String eventType, byte[] schemaHash,
-                                   List<EventHash> intendedAfter, byte[] idempotencyToken)
+    default WriteResult writeEvent(
+            byte[] payload,
+            String eventType,
+            byte[] schemaHash,
+            List<EventHash> intendedAfter,
+            byte[] idempotencyToken)
             throws IOException {
         // Default : ignore the token, preserve v0.1 behaviour. Impls that know how to dedup
         // should override and record the token in a side index.
@@ -97,13 +110,16 @@ public interface ProducerContext extends Closeable {
      * Sign and chain an event whose payload is a {@link ContentRef} pointing at externally-stored
      * content. The chain stores ONLY the reference + content hash, not the bytes themselves.
      */
-    WriteResult writeRefEvent(ContentRef contentRef, byte[] schemaHash,
-                              List<EventHash> intendedAfter) throws IOException;
+    WriteResult writeRefEvent(
+            ContentRef contentRef, byte[] schemaHash, List<EventHash> intendedAfter)
+            throws IOException;
 
     /** Iterate the events in this producer's chain in chain order (genesis → head). */
     Iterator<CarveEvent> events();
 
-    /** 32-byte SHA-256 of the producer's DER public key (matches CarveEvent.producerKeyFingerprint). */
+    /**
+     * 32-byte SHA-256 of the producer's DER public key (matches CarveEvent.producerKeyFingerprint).
+     */
     byte[] producerKeyFingerprint();
 
     /** Producer's signing keypair (DER-encoded ECDSA P-256). */

@@ -31,11 +31,11 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * {@link PseudonymKeyStore} backed by a Java Cryptography Architecture (JCA) {@link KeyStore}
- * file (JKS / PKCS12). Keys are stored as {@code SecretKeyEntry} entries.
+ * {@link PseudonymKeyStore} backed by a Java Cryptography Architecture (JCA) {@link KeyStore} file
+ * (JKS / PKCS12). Keys are stored as {@code SecretKeyEntry} entries.
  *
- * <p>Reference implementation suitable for single-host deployments + integration tests.
- * Production deployments should consider Vault / KMS implementations (deferred to v0.2).
+ * <p>Reference implementation suitable for single-host deployments + integration tests. Production
+ * deployments should consider Vault / KMS implementations (deferred to v0.2).
  *
  * @since 0.2.0 (REPACKAGING.FULL step 26)
  */
@@ -45,8 +45,8 @@ public final class JcaPseudonymKeyStore implements PseudonymKeyStore {
     private final char[] keyPassword;
     private final String activeKeyId;
 
-    public JcaPseudonymKeyStore(Path keyStorePath, char[] storePassword,
-                                char[] keyPassword, String activeKeyId)
+    public JcaPseudonymKeyStore(
+            Path keyStorePath, char[] storePassword, char[] keyPassword, String activeKeyId)
             throws KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException {
         Objects.requireNonNull(keyStorePath, "keyStorePath");
         this.keyPassword = Objects.requireNonNull(keyPassword, "keyPassword").clone();

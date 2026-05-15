@@ -25,8 +25,8 @@ import java.util.Objects;
  * || 0x00 || payload)}.
  *
  * <p>The {@code subIndex} is the position the sub-event held inside the compound at write time.
- * Together with the compound's own {@link io.carvetrace.protocol.event.EventHash} it forms a sub-event
- * reference: {@code <compoundHash>#<subIndex>} (see {@link
+ * Together with the compound's own {@link io.carvetrace.protocol.event.EventHash} it forms a
+ * sub-event reference: {@code <compoundHash>#<subIndex>} (see {@link
  * io.carvetrace.protocol.compound.SubEventReference}).
  */
 public record SubEvent(int subIndex, String eventType, byte[] payload, EventHash subHash) {

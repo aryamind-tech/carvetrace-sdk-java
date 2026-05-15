@@ -23,8 +23,7 @@ class EventSourceRawRecordTest {
 
     @Test
     void null_payload_rejected() {
-        assertThrows(IllegalArgumentException.class, () ->
-                new RawRecord(null, "off", "type", 0L));
+        assertThrows(IllegalArgumentException.class, () -> new RawRecord(null, "off", "type", 0L));
     }
 
     @Test

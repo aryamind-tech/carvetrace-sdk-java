@@ -146,10 +146,10 @@ The policy enum is correct and matches the spec
 in suspension forever accumulate without eviction. See also resource
 leak finding 5.1. *Severity: medium.*
 
-## 1.4 (Low) `@OndeAggregationProducer.correlationKey()` requires a string but no `default` value
+## 1.4 (Low) `@CarveAggregationProducer.correlationKey()` requires a string but no `default` value
 
 **Location:**
-`io.carvetrace.sdk.annotations.OndeAggregationProducer.java:42-49`
+`io.carvetrace.sdk.annotations.CarveAggregationProducer.java:42-49`
 
 The annotation requires `correlationKey()` (no `default ""`), so the
 compiler enforces it. T11 §12 doesn't explicitly mandate a join key,

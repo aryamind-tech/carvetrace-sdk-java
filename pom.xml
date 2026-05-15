@@ -15,7 +15,7 @@
         Apache 2.0 core SDK for the Onde verifiable event system. Ships the
         minimal public surface a Java application needs to compile against
         Onde's developer contract: the @CarveProducer / @CarveConsumer /
-        @OndeAggregationProducer annotations (T33) and the read-side
+        @CarveAggregationProducer annotations (T33) and the read-side
         CompoundEvent / SubEvent types for T22 atomic multi-output events.
 
         Primitives for creating, signing, serialising, and verifying
@@ -95,7 +95,7 @@
 
         <!-- Runtime + test dependency versions. The core SDK depends only
              on Apache 2.0 onde-protocol for the canonical event types
-             (CarveEvent, EventHash, HashComputer, OndeEventCodec, etc.).
+             (CarveEvent, EventHash, HashComputer, CarveEventCodec, etc.).
              BUSL store-server, Caffeine, and RocksDB previously declared
              here moved out with the producer / aggregation runtime to
              onde-sdk-java-pro per prompt 07.06. -->
@@ -148,7 +148,7 @@
         <!--
           Apache 2.0. Provides the canonical event record (CarveEvent),
           EventHash, HashComputer (preimage / chain-hash helpers),
-          OndeEventCodec (canonical preimage serialiser), HybridLogicalClock
+          CarveEventCodec (canonical preimage serialiser), HybridLogicalClock
           (HLC reader), KeyFingerprint, and CompoundEventCodec — the
           primitives a Maven Central consumer of onde-sdk-java-core uses
           to build a valid Onde event before signing it with their own

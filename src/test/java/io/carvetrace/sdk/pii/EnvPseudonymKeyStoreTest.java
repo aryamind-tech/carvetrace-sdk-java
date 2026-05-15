@@ -15,9 +15,9 @@ class EnvPseudonymKeyStoreTest {
 
     @Test
     void lookup_hits_for_existing_key() {
-        byte[] key = new byte[]{1, 2, 3, 4};
-        Map<String, String> env = Map.of("CARVETRACE_PII_KEY_PROD",
-                Base64.getEncoder().encodeToString(key));
+        byte[] key = new byte[] {1, 2, 3, 4};
+        Map<String, String> env =
+                Map.of("CARVETRACE_PII_KEY_PROD", Base64.getEncoder().encodeToString(key));
         EnvPseudonymKeyStore store = new EnvPseudonymKeyStore("prod", env);
         var got = store.lookup("prod");
         assertTrue(got.isPresent());
@@ -32,10 +32,11 @@ class EnvPseudonymKeyStoreTest {
 
     @Test
     void key_ids_lists_registered_keys() {
-        Map<String, String> env = Map.of(
-                "CARVETRACE_PII_KEY_PROD", "aGVsbG8=",
-                "CARVETRACE_PII_KEY_TEST_KEY", "d29ybGQ=",
-                "UNRELATED_VAR", "ignored");
+        Map<String, String> env =
+                Map.of(
+                        "CARVETRACE_PII_KEY_PROD", "aGVsbG8=",
+                        "CARVETRACE_PII_KEY_TEST_KEY", "d29ybGQ=",
+                        "UNRELATED_VAR", "ignored");
         EnvPseudonymKeyStore store = new EnvPseudonymKeyStore("prod", env);
         assertTrue(store.keyIds().contains("prod"));
         assertTrue(store.keyIds().contains("test-key"));
@@ -45,9 +46,9 @@ class EnvPseudonymKeyStoreTest {
     @Test
     void key_id_underscore_converted_to_hyphen_in_lookup() {
         // CARVETRACE_PII_KEY_TEST_KEY → keyId "test-key"
-        byte[] key = new byte[]{5, 6, 7};
-        Map<String, String> env = Map.of("CARVETRACE_PII_KEY_TEST_KEY",
-                Base64.getEncoder().encodeToString(key));
+        byte[] key = new byte[] {5, 6, 7};
+        Map<String, String> env =
+                Map.of("CARVETRACE_PII_KEY_TEST_KEY", Base64.getEncoder().encodeToString(key));
         EnvPseudonymKeyStore store = new EnvPseudonymKeyStore("test-key", env);
         var got = store.lookup("test-key");
         assertTrue(got.isPresent());
@@ -62,7 +63,6 @@ class EnvPseudonymKeyStoreTest {
 
     @Test
     void null_active_key_id_rejected() {
-        assertThrows(NullPointerException.class, () ->
-                new EnvPseudonymKeyStore(null, Map.of()));
+        assertThrows(NullPointerException.class, () -> new EnvPseudonymKeyStore(null, Map.of()));
     }
 }

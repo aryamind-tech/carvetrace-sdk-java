@@ -43,7 +43,7 @@ import java.lang.annotation.Target;
  *   <li>{@link Ordering#CAUSAL} routes events through {@code ReorderBuffer} so causal predecessors
  *       arrive before dependents (D44.7).
  *   <li>{@link Ordering#AGGREGATION} shares the multi-input join machinery from
- *       {@code @OndeAggregationProducer}.
+ *       {@code @CarveAggregationProducer}.
  * </ul>
  */
 @Target(ElementType.METHOD)

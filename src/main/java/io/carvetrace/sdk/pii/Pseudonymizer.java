@@ -18,8 +18,8 @@ package io.carvetrace.sdk.pii;
 import java.util.Optional;
 
 /**
- * Transforms personal data values into stable, application-defined pseudonyms before they reach
- * the chain. Used by the SDK at produce-time on every field annotated {@link PII}.
+ * Transforms personal data values into stable, application-defined pseudonyms before they reach the
+ * chain. Used by the SDK at produce-time on every field annotated {@link PII}.
  *
  * <p>The contract:
  *
@@ -27,8 +27,8 @@ import java.util.Optional;
  *   <li>{@link #pseudonymize(String, String)} is deterministic — calling it twice with the same
  *       inputs returns the same pseudonym. This preserves equality joins on pseudonymized values.
  *   <li>{@link #reidentify(String, String)} returns the original value when the implementation
- *       supports re-identification AND the caller has key access. Implementations MAY return
- *       {@link Optional#empty()} to indicate "irreversibly pseudonymized" — for example, an HMAC
+ *       supports re-identification AND the caller has key access. Implementations MAY return {@link
+ *       Optional#empty()} to indicate "irreversibly pseudonymized" — for example, an HMAC
  *       implementation cannot recover the input even with the key.
  *   <li>{@link #keyId()} returns the identifier of the key currently in use. Pseudonyms produced
  *       under different keys are NOT comparable; rotating the key produces a new pseudonym
@@ -43,13 +43,13 @@ import java.util.Optional;
  *       is hex-encoded SHA-256 digest. NOT re-identifiable. Default for most use cases.
  *   <li>{@code FormatPreservingPseudonymizer} — FF1 format-preserving encryption, preserves the
  *       structure of the input (email-shaped → email-shaped, phone-shaped → phone-shaped). IS
- *       re-identifiable when the caller has the key. Use when downstream systems require
- *       structural validity.
+ *       re-identifiable when the caller has the key. Use when downstream systems require structural
+ *       validity.
  * </ul>
  *
  * <p>Both reference implementations and the {@link PseudonymKeyStore} they consume are reference
- * APIs intended to be replaced by deployer-supplied implementations in production. The SDK does
- * not bundle a default key.
+ * APIs intended to be replaced by deployer-supplied implementations in production. The SDK does not
+ * bundle a default key.
  *
  * @since 0.2.0 (REPACKAGING.FULL step 26)
  */
@@ -63,8 +63,8 @@ public interface Pseudonymizer {
      * @param plaintext the original PII value as a {@code String}. The SDK converts non-String
      *     fields to their UTF-8 / decimal representation before calling this method; see {@link
      *     PII} for the round-trip contract.
-     * @return the pseudonym to be written to the chain. MUST be deterministic for the same
-     *     ({@code category}, {@code plaintext}) inputs under the same {@link #keyId()}.
+     * @return the pseudonym to be written to the chain. MUST be deterministic for the same ({@code
+     *     category}, {@code plaintext}) inputs under the same {@link #keyId()}.
      */
     String pseudonymize(String category, String plaintext);
 
@@ -80,8 +80,8 @@ public interface Pseudonymizer {
     Optional<String> reidentify(String pseudonym, String category);
 
     /**
-     * Identifier of the key currently in use. Pseudonyms produced under one key are NOT
-     * comparable to pseudonyms produced under another key.
+     * Identifier of the key currently in use. Pseudonyms produced under one key are NOT comparable
+     * to pseudonyms produced under another key.
      */
     String keyId();
 }

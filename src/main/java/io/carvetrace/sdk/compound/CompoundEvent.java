@@ -18,8 +18,8 @@ package io.carvetrace.sdk.compound;
 import io.carvetrace.protocol.compound.CompoundEventCodec;
 import io.carvetrace.protocol.compound.proto.CompoundPayload;
 import io.carvetrace.protocol.compound.proto.SubEvent.Builder;
-import io.carvetrace.protocol.event.EventHash;
 import io.carvetrace.protocol.event.CarveEvent;
+import io.carvetrace.protocol.event.EventHash;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -29,15 +29,15 @@ import java.util.Optional;
 /**
  * Consumer-side view of a compound event (T22, prompt 03.05). A compound is just a regular {@link
  * CarveEvent} whose {@code payload} bytes carry a magic-prefixed {@code CompoundPayload} protobuf.
- * {@link #from(CarveEvent)} probes the magic and decodes; if the event is not a compound, the method
- * returns {@link Optional#empty()}.
+ * {@link #from(CarveEvent)} probes the magic and decodes; if the event is not a compound, the
+ * method returns {@link Optional#empty()}.
  *
  * <p>The compound itself remains the chain entry — its hash, signature, and CAS commit are those of
  * the wrapped {@link CarveEvent}. The sub-events live inside the payload bytes; the {@code
  * merkleRoot} field of the proto integrity-protects them, but in fact the chain hash already
  * protects them too: any byte change in any sub-event changes the proto-encoded payload, which
- * changes the CarveEvent's preimage, which the {@code io.carvetrace.verify.chain.ChainVerifier} (in the
- * sibling Apache 2.0 {@code onde-verify} module) catches.
+ * changes the CarveEvent's preimage, which the {@code io.carvetrace.verify.chain.ChainVerifier} (in
+ * the sibling Apache 2.0 {@code onde-verify} module) catches.
  */
 public final class CompoundEvent {
 

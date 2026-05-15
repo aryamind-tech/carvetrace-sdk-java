@@ -43,18 +43,18 @@ import org.rocksdb.WriteOptions;
  * <ul>
  *   <li>{@code cf_heads} — current head per {@code "producerId/shardId"} key. Variable-length
  *       value: 32 bytes (legacy hash-only, written by {@link #compareAndSwap(String, EventHash,
- *       EventHash)}) OR 48 bytes (full {@link io.carvetrace.sdk.persistence.ChainHead} triple — hash +
- *       producerSeq + hlc — written by {@link #compareAndSwapTriple} per D47.3 / 09.11.1). Read via
- *       {@link #getHead(String, int)} (hash only, both layouts) or {@link #getHeadTriple} (full
- *       triple, legacy entries surface seq=0/hlc=0). Updated only via the two CAS methods, the
- *       mechanism behind invariant I2 (no chain break after ack) and I4 (no double primary per
+ *       EventHash)}) OR 48 bytes (full {@link io.carvetrace.sdk.persistence.ChainHead} triple —
+ *       hash + producerSeq + hlc — written by {@link #compareAndSwapTriple} per D47.3 / 09.11.1).
+ *       Read via {@link #getHead(String, int)} (hash only, both layouts) or {@link #getHeadTriple}
+ *       (full triple, legacy entries surface seq=0/hlc=0). Updated only via the two CAS methods,
+ *       the mechanism behind invariant I2 (no chain break after ack) and I4 (no double primary per
  *       shard).
  *   <li>{@code cf_dedup} — idempotency-token → resulting event hash, the index behind invariant I3
  *       (no duplicate ack per idempotency token). Mutated only via {@link #putDedupEntry(byte[],
  *       EventHash)}, an atomic put-if-absent.
  *   <li>{@code cf_segments} — segment metadata Protobuf records (see {@link
- *       io.carvetrace.sdk.chain.proto.SegmentMetadata}). No public methods in this prompt; will be wired
- *       up when segment rollover lands.
+ *       io.carvetrace.sdk.chain.proto.SegmentMetadata}). No public methods in this prompt; will be
+ *       wired up when segment rollover lands.
  *   <li>{@code cf_merkle_nodes} — segment Merkle tree nodes. Key format {@code
  *       producerId/shardId/segmentId/level/index} (UTF-8); value is a 32-byte SHA-256 hash. The
  *       full internal node set is stored at segment-seal time so an O(log N) inclusion path can be
@@ -383,7 +383,8 @@ public class CasStore implements AutoCloseable {
         return buf.array();
     }
 
-    private static io.carvetrace.sdk.persistence.ChainHead decodeHeadValue(byte[] value, String key) {
+    private static io.carvetrace.sdk.persistence.ChainHead decodeHeadValue(
+            byte[] value, String key) {
         if (value.length == EventHash.LENGTH) {
             // Legacy hash-only entry: synthesise a best-effort triple with seq=0, hlc=0.
             return new io.carvetrace.sdk.persistence.ChainHead(new EventHash(value), 0L, 0L);
@@ -797,8 +798,9 @@ public class CasStore implements AutoCloseable {
      *
      * <p>Value is the on-the-wire SchemaEvent payload (including the {@code "OSP1"} magic prefix),
      * the same bytes that travel over the schema chain. Storing the magic-prefixed form means a
-     * later cache-hit goes through the exact same {@link io.carvetrace.protocol.schema.SchemaEventCodec}
-     * decode path as a chain-walk, with no special case for cached values.
+     * later cache-hit goes through the exact same {@link
+     * io.carvetrace.protocol.schema.SchemaEventCodec} decode path as a chain-walk, with no special
+     * case for cached values.
      */
     public void putCachedSchema(byte[] schemaHash, byte[] schemaPayloadBytes) {
         ensureOpen();

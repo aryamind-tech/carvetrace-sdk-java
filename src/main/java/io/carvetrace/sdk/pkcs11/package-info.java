@@ -18,10 +18,10 @@
  * Hardware-backed key management via PKCS#11 (D52, prompt 09.16).
  *
  * <p>Optional companion to {@link io.carvetrace.sdk.EventSigner}. {@link
- * io.carvetrace.sdk.pkcs11.Pkcs11EventSigner} produces signatures that are byte-identical to the software
- * signer; verifiers (Java, Python, Rust, WASM) need no special handling. Customers integrate
- * hardware-backed signing through configuration (Spring starter / Witness YAML / Store YAML / CLI
- * flags), never by calling these classes directly from application code.
+ * io.carvetrace.sdk.pkcs11.Pkcs11EventSigner} produces signatures that are byte-identical to the
+ * software signer; verifiers (Java, Python, Rust, WASM) need no special handling. Customers
+ * integrate hardware-backed signing through configuration (Spring starter / Witness YAML / Store
+ * YAML / CLI flags), never by calling these classes directly from application code.
  *
  * <p>Validated PKCS#11 targets at v0.1.0: AWS CloudHSM, Google Cloud HSM, Azure Dedicated HSM, and
  * SoftHSM2 for development. On-premises HSMs (Thales / nShield, Utimaco, Yubico HSM) work via

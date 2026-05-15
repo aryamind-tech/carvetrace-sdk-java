@@ -28,8 +28,7 @@ import javax.crypto.spec.SecretKeySpec;
  *
  * <p>Use cases: opaque identifiers (UUIDs, internal user ids, hashed national-id digests) where
  * downstream systems do not require structural validity. Equality and hash-join semantics are
- * preserved across the pseudonymization boundary because the HMAC is deterministic for a fixed
- * key.
+ * preserved across the pseudonymization boundary because the HMAC is deterministic for a fixed key.
  *
  * <p>Security properties: the pseudonym is irreversible without the HMAC key (and remains
  * irreversible WITH the key — this is the SHA-256 one-way property). For high-cardinality inputs
@@ -70,8 +69,7 @@ public final class HmacPseudonymizer implements Pseudonymizer {
             mac.init(new SecretKeySpec(key, ALGORITHM));
             byte[] tag = mac.doFinal(plaintext.getBytes(StandardCharsets.UTF_8));
             // Optionally prefix with the category so different categories can never collide.
-            String catPrefix =
-                    (category == null || category.isEmpty()) ? "" : (category + ":");
+            String catPrefix = (category == null || category.isEmpty()) ? "" : (category + ":");
             return catPrefix + toHex(tag);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("JVM missing required algorithm " + ALGORITHM, e);

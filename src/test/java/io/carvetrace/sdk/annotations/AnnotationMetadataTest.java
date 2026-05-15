@@ -18,7 +18,9 @@ class AnnotationMetadataTest {
     void carve_producer_is_runtime_retention() {
         Retention r = CarveProducer.class.getAnnotation(Retention.class);
         assertNotNull(r);
-        assertEquals(RetentionPolicy.RUNTIME, r.value(),
+        assertEquals(
+                RetentionPolicy.RUNTIME,
+                r.value(),
                 "@CarveProducer must be visible at runtime for reflection");
     }
 

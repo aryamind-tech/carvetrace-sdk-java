@@ -28,14 +28,14 @@ import java.lang.annotation.Target;
  * hashes — the developer never sees either.
  *
  * <p>This is the declarative surface only. The runtime that scans annotated methods and wires input
- * consumers / output producer lives in {@code io.carvetrace.sdk.aggregation}; framework integrations
- * (Spring, Quarkus, etc.) bridge from this annotation to {@code
+ * consumers / output producer lives in {@code io.carvetrace.sdk.aggregation}; framework
+ * integrations (Spring, Quarkus, etc.) bridge from this annotation to {@code
  * AggregationProducerProcessor.builder()}.
  *
  * <h2>Example</h2>
  *
  * <pre>{@code
- * @OndeAggregationProducer(
+ * @CarveAggregationProducer(
  *     inputs = {"fraud-service/checks", "payment-service/starts"},
  *     output = "risk-scores",
  *     correlationKey = "orderId")
@@ -46,7 +46,7 @@ import java.lang.annotation.Target;
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
-public @interface OndeAggregationProducer {
+public @interface CarveAggregationProducer {
 
     /** Input log names — the framework subscribes to each and feeds events to the join. */
     String[] inputs();

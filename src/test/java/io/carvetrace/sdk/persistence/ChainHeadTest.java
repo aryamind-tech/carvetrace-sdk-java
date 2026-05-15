@@ -20,7 +20,8 @@ class ChainHeadTest {
 
     @Test
     void record_accessors_round_trip() {
-        byte[] h = new byte[32]; h[0] = 5;
+        byte[] h = new byte[32];
+        h[0] = 5;
         ChainHead ch = new ChainHead(new EventHash(h), 42L, 1234567L);
         assertEquals(42L, ch.producerSeq());
         assertEquals(1234567L, ch.hlc());
@@ -29,8 +30,10 @@ class ChainHeadTest {
 
     @Test
     void equals_compares_all_fields() {
-        byte[] h1 = new byte[32]; h1[0] = 1;
-        byte[] h2 = new byte[32]; h2[0] = 2;
+        byte[] h1 = new byte[32];
+        h1[0] = 1;
+        byte[] h2 = new byte[32];
+        h2[0] = 2;
         ChainHead a = new ChainHead(new EventHash(h1), 1, 100);
         ChainHead b = new ChainHead(new EventHash(h1), 1, 100);
         ChainHead c = new ChainHead(new EventHash(h2), 1, 100);

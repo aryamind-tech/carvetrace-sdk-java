@@ -24,7 +24,7 @@ existing source tree.
 |------------------------------------------------------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `io.carvetrace.sdk.annotations.OndeProducer`               | core    | Marker annotation. Pure declarative surface, zero runtime. Lets user code compile against a stable symbol while the framework that interprets it ships in pro.  |
 | `io.carvetrace.sdk.annotations.OndeConsumer`               | core    | Same — marker only.                                                                                                                                             |
-| `io.carvetrace.sdk.annotations.OndeAggregationProducer`    | core    | Same — declarative T11 surface; runtime processor is pro.                                                                                                       |
+| `io.carvetrace.sdk.annotations.CarveAggregationProducer`    | core    | Same — declarative T11 surface; runtime processor is pro.                                                                                                       |
 | `io.carvetrace.sdk.compound.CompoundEvent` (read-side)     | core    | T22 compound events are part of the CarveEvent protocol — receiving code MUST decode them to interpret a payload that carries the compound magic prefix.        |
 | `io.carvetrace.sdk.compound.SubEvent`                      | core    | Plain immutable record describing one sub-event. Required to read T22 compounds.                                                                                |
 | `io.carvetrace.sdk.EventSigner`                            | core    | **Moved to core in 07.06.2 (2026-05-08)** — see "Decision log" below. Reference ECDSA-P256 signer over the canonical preimage; required for any third-party producer. |
@@ -39,7 +39,7 @@ sibling Apache 2.0 module **`io.carvetrace:onde-protocol`** (transitive dependen
 | Prompt taxonomy   | Where it lives today                                                                          |
 |-------------------|-----------------------------------------------------------------------------------------------|
 | Event record      | `io.carvetrace.protocol.event.CarveEvent`                                                            |
-| Serializer        | `io.carvetrace.protocol.codec.OndeEventCodec` (canonical preimage encoding — **not CBOR**, see note below) |
+| Serializer        | `io.carvetrace.protocol.codec.CarveEventCodec` (canonical preimage encoding — **not CBOR**, see note below) |
 | Hash chain helper | `io.carvetrace.protocol.chain.HashComputer` (`preimage(...)`, `hash(...)`)                          |
 | HLC helper        | `io.carvetrace.protocol.time.HybridLogicalClock`                                                    |
 | Key fingerprint   | `io.carvetrace.protocol.crypto.KeyFingerprint`                                                      |
@@ -199,6 +199,6 @@ is documented here so the right boundary is preserved when those features land.
 
 `src/test/java/io/carvetrace/sdk/EventSignerSmokeTest.java#thirdPartyProducerEndToEnd` is the
 self-sufficiency assertion. It generates a P-256 keypair, builds an `CarveEvent`, signs the
-preimage, serialises via `OndeEventCodec`, and verifies the signature — using only
+preimage, serialises via `CarveEventCodec`, and verifies the signature — using only
 `io.carvetrace.sdk.*`, `io.carvetrace.protocol.*`, and `java.security.*`. If a future change leaks a
 proprietary import into the smoke test's transitive closure, this contract breaks loudly.

@@ -20,9 +20,9 @@ import io.carvetrace.protocol.event.CarveEvent;
 /**
  * Persistent index from {@code idempotencyToken} (32-byte SHA-256 of an aggregator's sorted input
  * hashes per D44.3) to the resulting output event's {@code event_hash}. Backs the exactly-once
- * delivery guarantee of {@code @OndeAggregationProducer} (D44.6): when two aggregator instances are
- * fed the same set of inputs (e.g. due to upstream replay or restart), only one produces a fresh
- * output; the second reads the existing token → hash mapping and skips the write.
+ * delivery guarantee of {@code @CarveAggregationProducer} (D44.6): when two aggregator instances
+ * are fed the same set of inputs (e.g. due to upstream replay or restart), only one produces a
+ * fresh output; the second reads the existing token → hash mapping and skips the write.
  *
  * <h2>Two implementations ship in v0.1.0 (D44.4)</h2>
  *

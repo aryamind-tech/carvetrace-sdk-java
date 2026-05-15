@@ -19,8 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.carvetrace.protocol.compound.CompoundEventCodec;
 import io.carvetrace.protocol.compound.CompoundEventCodec.SubEventInput;
-import io.carvetrace.protocol.event.EventHash;
 import io.carvetrace.protocol.event.CarveEvent;
+import io.carvetrace.protocol.event.EventHash;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;

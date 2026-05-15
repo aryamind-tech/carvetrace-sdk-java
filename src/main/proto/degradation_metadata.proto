@@ -24,8 +24,8 @@ option java_package = "io.carvetrace.sdk.chain.proto";
 option java_multiple_files = true;
 option java_outer_classname = "DegradationMetadataProto";
 
-// .owp persisted — DO NOT renumber, DO NOT reuse field numbers. This message is
-// embedded in .owp witness files (week 5) for any event whose durability
+// .ctp persisted — DO NOT renumber, DO NOT reuse field numbers. This message is
+// embedded in .ctp witness files (week 5) for any event whose durability
 // dropped below REGIONAL during its lifetime; a field-number change breaks
 // every previously-produced witness. See docs/proto-evolution.md.
 message DegradationMetadata {

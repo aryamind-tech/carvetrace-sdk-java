@@ -38,16 +38,16 @@ public interface MultiPartyEventSigner {
      * signers; this method only produces this signer's signature.
      *
      * @param preimage the canonical event preimage produced by {@code
-     *     io.carvetrace.protocol.chain.HashComputer#preimageMultiParty} (or {@code preimage} for the
-     *     single-party path). Every signer of the SAME event signs the SAME preimage bytes.
+     *     io.carvetrace.protocol.chain.HashComputer#preimageMultiParty} (or {@code preimage} for
+     *     the single-party path). Every signer of the SAME event signs the SAME preimage bytes.
      * @return DER-encoded ECDSA-P256 signature bytes
      */
     byte[] signAsSigner(byte[] preimage);
 
     /**
      * The 32-byte SHA-256 fingerprint of this signer's public key (per {@code
-     * io.carvetrace.protocol.crypto.KeyFingerprint#fingerprint}). Used by {@link MultiPartySignedEvent}
-     * to map signatures to the correct slot in the canonical signer list.
+     * io.carvetrace.protocol.crypto.KeyFingerprint#fingerprint}). Used by {@link
+     * MultiPartySignedEvent} to map signatures to the correct slot in the canonical signer list.
      */
     byte[] signerFingerprint();
 

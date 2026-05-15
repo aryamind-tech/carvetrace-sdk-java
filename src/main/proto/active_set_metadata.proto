@@ -4,7 +4,7 @@ syntax = "proto3";
 //
 // Stored in CasStore's cf_active_set_meta column family, keyed by the raw
 // 32-byte SHA-256 of the event hash. Records the cluster's active set at
-// the moment the event was acked — a verifier reading the .owp proof
+// the moment the event was acked — a verifier reading the .ctp proof
 // (week 5) can therefore tell exactly how many disks held the event when
 // it reached REGIONAL durability and which nodes those were.
 //
@@ -19,8 +19,8 @@ option java_package = "io.carvetrace.sdk.chain.proto";
 option java_multiple_files = true;
 option java_outer_classname = "ActiveSetMetadataProto";
 
-// .owp persisted — DO NOT renumber, DO NOT reuse field numbers. This message is
-// embedded per-event in .owp witness files (week 5, invariant I-AS-4) so a
+// .ctp persisted — DO NOT renumber, DO NOT reuse field numbers. This message is
+// embedded per-event in .ctp witness files (week 5, invariant I-AS-4) so a
 // field-number change breaks every previously-produced witness. See
 // docs/proto-evolution.md.
 message ActiveSetMetadata {

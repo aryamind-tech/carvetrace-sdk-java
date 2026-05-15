@@ -16,8 +16,8 @@
 package io.carvetrace.sdk.annotations;
 
 /**
- * Ordering mode for {@link CarveConsumer}-annotated methods (D44.7, prompt 09.08). Maps to the three
- * guarantees Onde's protocol provides per D44.1:
+ * Ordering mode for {@link CarveConsumer}-annotated methods (D44.7, prompt 09.08). Maps to the
+ * three guarantees Onde's protocol provides per D44.1:
  *
  * <ul>
  *   <li>{@link #CHAIN} — Default. Events delivered in chain order (HARD per-producer ordering via
@@ -29,7 +29,7 @@ package io.carvetrace.sdk.annotations;
  *       policy fires — default is anomaly + delivery (D44.2 anti-pattern: dropping is silent data
  *       loss).
  *   <li>{@link #AGGREGATION} — Multi-input join semantics. Shares the
- *       {@code @OndeAggregationProducer} machinery (D44.6) for read-side aggregation.
+ *       {@code @CarveAggregationProducer} machinery (D44.6) for read-side aggregation.
  * </ul>
  *
  * <p>The dispatch runtime that interprets these modes lives in {@code onde-sdk-java-pro}

@@ -17,43 +17,50 @@ class HmacPseudonymizerTest {
     private static final byte[] KEY = "0123456789abcdef0123456789abcdef".getBytes();
 
     private PseudonymKeyStore keyStore() {
-        return new EnvPseudonymKeyStore(KEY_ID, Map.of(
-                "CARVETRACE_PII_KEY_TEST_KEY", Base64.getEncoder().encodeToString(KEY)));
+        return new EnvPseudonymKeyStore(
+                KEY_ID,
+                Map.of("CARVETRACE_PII_KEY_TEST_KEY", Base64.getEncoder().encodeToString(KEY)));
     }
 
-    @Test void deterministic_same_input_same_output() {
+    @Test
+    void deterministic_same_input_same_output() {
         HmacPseudonymizer p = new HmacPseudonymizer(keyStore());
         String a = p.pseudonymize("email", "alice@example.com");
         String b = p.pseudonymize("email", "alice@example.com");
         assertEquals(a, b);
     }
 
-    @Test void different_inputs_produce_different_outputs() {
+    @Test
+    void different_inputs_produce_different_outputs() {
         HmacPseudonymizer p = new HmacPseudonymizer(keyStore());
         String a = p.pseudonymize("email", "alice@example.com");
         String b = p.pseudonymize("email", "bob@example.com");
         assertNotEquals(a, b);
     }
 
-    @Test void category_prefix_applied() {
+    @Test
+    void category_prefix_applied() {
         HmacPseudonymizer p = new HmacPseudonymizer(keyStore());
         assertTrue(p.pseudonymize("email", "x").startsWith("email:"));
         assertFalse(p.pseudonymize("", "x").contains(":"));
     }
 
-    @Test void hmac_is_irreversible() {
+    @Test
+    void hmac_is_irreversible() {
         HmacPseudonymizer p = new HmacPseudonymizer(keyStore());
         Optional<String> recovered = p.reidentify(p.pseudonymize("email", "x"), "email");
         assertTrue(recovered.isEmpty(), "HMAC must be irreversible");
     }
 
-    @Test void missing_key_throws() {
+    @Test
+    void missing_key_throws() {
         PseudonymKeyStore empty = new EnvPseudonymKeyStore("missing", Map.of());
         HmacPseudonymizer p = new HmacPseudonymizer(empty);
         assertThrows(IllegalStateException.class, () -> p.pseudonymize("c", "x"));
     }
 
-    @Test void env_keystore_lists_known_keys() {
+    @Test
+    void env_keystore_lists_known_keys() {
         EnvPseudonymKeyStore ks = (EnvPseudonymKeyStore) keyStore();
         assertEquals(KEY_ID, ks.activeKeyId());
         assertTrue(ks.keyIds().contains(KEY_ID));

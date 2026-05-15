@@ -22,8 +22,8 @@ import java.util.Iterator;
  * Source of raw event records consumed by the SDK's bridge and migrator orchestrators.
  *
  * <p>An implementation pulls records from an external system (Kafka topic, JDBC query result,
- * filesystem directory, CSV file, S3 listing, etc.) and yields {@link RawRecord} instances
- * that the SDK signs, chains, and forwards to a configured {@link EventSink}.
+ * filesystem directory, CSV file, S3 listing, etc.) and yields {@link RawRecord} instances that the
+ * SDK signs, chains, and forwards to a configured {@link EventSink}.
  *
  * <h2>Semantic modes</h2>
  *
@@ -32,12 +32,12 @@ import java.util.Iterator;
  *       returns batches of new records as they arrive; the orchestrator (typically OndeBridge)
  *       loops indefinitely. Used by {@code onde-sdk-adapter-kafka}.
  *   <li><b>Batch mode</b> — one-shot enumeration. {@link #iterator()} yields all records from a
- *       fixed snapshot until exhaustion. Used by {@code onde-sdk-adapter-jdbc} and
- *       {@code onde-sdk-adapter-file} for CarveMigrator.
+ *       fixed snapshot until exhaustion. Used by {@code onde-sdk-adapter-jdbc} and {@code
+ *       onde-sdk-adapter-file} for CarveMigrator.
  * </ul>
  *
- * <p>An implementation declares which modes it supports via {@link #supportsLive()} and
- * {@link #supportsBatch()}; the orchestrator selects the appropriate method.
+ * <p>An implementation declares which modes it supports via {@link #supportsLive()} and {@link
+ * #supportsBatch()}; the orchestrator selects the appropriate method.
  *
  * <h2>Offset handling</h2>
  *
@@ -55,8 +55,8 @@ public interface EventSource extends Closeable {
 
     /**
      * Logical identifier for the source — typically a URI-like string (e.g. {@code
-     * kafka://broker:9092/topic-name}, {@code jdbc:postgres://host/db?table=events},
-     * {@code file:///var/data/}). Used for logging and checkpoint scoping.
+     * kafka://broker:9092/topic-name}, {@code jdbc:postgres://host/db?table=events}, {@code
+     * file:///var/data/}). Used for logging and checkpoint scoping.
      */
     String sourceId();
 
@@ -91,8 +91,8 @@ public interface EventSource extends Closeable {
      * — the orchestrator passes them through to {@link io.carvetrace.sdk.EventSigner} and the
      * {@code HashComputer} preimage as-is.
      *
-     * <p>{@code sourceOffset} is an opaque string the orchestrator persists as the checkpoint;
-     * the source uses it to resume after a crash. May be empty for batch-mode sources.
+     * <p>{@code sourceOffset} is an opaque string the orchestrator persists as the checkpoint; the
+     * source uses it to resume after a crash. May be empty for batch-mode sources.
      *
      * <p>{@code eventType} is the optional out-of-envelope domain identifier used by the
      * F-STORE-QUERY-1 index (cf_type_time). Empty string means the event is queryable by sequence

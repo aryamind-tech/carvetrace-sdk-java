@@ -20,21 +20,21 @@ import java.util.Set;
 
 /**
  * Provides keyed material to {@link Pseudonymizer} implementations. The key store is the security
- * boundary for re-identification: a deployer holding the key store can recover original values
- * from re-identifiable pseudonyms (FF1 format-preserving), while a third party with only the
- * chain cannot.
+ * boundary for re-identification: a deployer holding the key store can recover original values from
+ * re-identifiable pseudonyms (FF1 format-preserving), while a third party with only the chain
+ * cannot.
  *
- * <p>This SPI is the integration point for production key managers. Reference implementations
- * cover dev/test scenarios; production deployments are expected to replace them with deployer-
- * controlled implementations.
+ * <p>This SPI is the integration point for production key managers. Reference implementations cover
+ * dev/test scenarios; production deployments are expected to replace them with deployer- controlled
+ * implementations.
  *
  * <h2>Reference implementations</h2>
  *
  * <ul>
  *   <li>{@code JcaPseudonymKeyStore} — backed by a Java KeyStore file. Suitable for single-host
  *       deployments and integration tests. Default in v0.
- *   <li>{@code EnvPseudonymKeyStore} — reads keys from environment variables (base64-encoded).
- *       Dev / test only — do NOT use in production.
+ *   <li>{@code EnvPseudonymKeyStore} — reads keys from environment variables (base64-encoded). Dev
+ *       / test only — do NOT use in production.
  * </ul>
  *
  * <h2>Extension points (deferred to v0.2)</h2>

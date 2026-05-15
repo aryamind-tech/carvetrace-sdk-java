@@ -15,12 +15,12 @@
  */
 /**
  * Onde SDK for Java — Apache 2.0 core. Hosts the public developer contract: declarative annotations
- * (T33) and the read-side {@link io.carvetrace.sdk.compound.CompoundEvent CompoundEvent} decode for T22
- * atomic multi-output events.
+ * (T33) and the read-side {@link io.carvetrace.sdk.compound.CompoundEvent CompoundEvent} decode for
+ * T22 atomic multi-output events.
  *
  * <p>Primitives for creating, signing, serialising, and verifying events live in the sibling Apache
- * 2.0 modules {@code io.carvetrace:onde-protocol} (transitive dependency of this artifact) and {@code
- * io.carvetrace:onde-verify}. Production-grade producer / consumer / aggregation runtime ships in the
- * proprietary {@code io.carvetrace:onde-sdk-java-pro} module.
+ * 2.0 modules {@code io.carvetrace:onde-protocol} (transitive dependency of this artifact) and
+ * {@code io.carvetrace:onde-verify}. Production-grade producer / consumer / aggregation runtime
+ * ships in the proprietary {@code io.carvetrace:onde-sdk-java-pro} module.
  */
 package io.carvetrace.sdk;

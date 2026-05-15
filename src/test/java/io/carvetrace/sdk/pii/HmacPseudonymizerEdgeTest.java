@@ -14,8 +14,8 @@ class HmacPseudonymizerEdgeTest {
 
     private PseudonymKeyStore ks() {
         byte[] key = "0123456789abcdef0123456789abcdef".getBytes();
-        return new EnvPseudonymKeyStore("k", Map.of(
-                "CARVETRACE_PII_KEY_K", Base64.getEncoder().encodeToString(key)));
+        return new EnvPseudonymKeyStore(
+                "k", Map.of("CARVETRACE_PII_KEY_K", Base64.getEncoder().encodeToString(key)));
     }
 
     @Test
@@ -41,7 +41,7 @@ class HmacPseudonymizerEdgeTest {
         String plaintext = new String(data);
         String out = p.pseudonymize("blob", plaintext);
         assertTrue(out.startsWith("blob:"));
-        assertEquals(5 + 64, out.length());  // "blob:" + 64 hex chars
+        assertEquals(5 + 64, out.length()); // "blob:" + 64 hex chars
     }
 
     @Test

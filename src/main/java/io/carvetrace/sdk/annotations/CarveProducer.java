@@ -37,7 +37,7 @@ import java.lang.annotation.Target;
  *
  * <p>Both lists carry string aliases that the runtime resolves to {@code MultiPartyEventSigner}
  * instances supplied by the application (typically as Spring beans or via explicit registration
- * with {@code OndeRuntime}). When {@code coSigners} and {@code thresholdSigners} are both empty
+ * with {@code CarveRuntime}). When {@code coSigners} and {@code thresholdSigners} are both empty
  * (the default), the method behaves as a single-party producer — the v0.1.0 surface, byte-
  * identical to v3.0.7. See {@code SPEC_DECISIONS.md} D49.7 for the full annotation contract.
  */

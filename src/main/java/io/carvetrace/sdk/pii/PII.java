@@ -26,8 +26,8 @@ import java.lang.annotation.Target;
  * automatically at produce-time. Maps to RGPD Article 32 ("security of processing") and EU AI Act
  * Article 12.2(c) (pseudonymization).
  *
- * <p>Pseudonymization is OPT-IN per field — the application chooses which fields are personal.
- * The framework does not auto-detect.
+ * <p>Pseudonymization is OPT-IN per field — the application chooses which fields are personal. The
+ * framework does not auto-detect.
  *
  * <h2>Behavioural contract</h2>
  *

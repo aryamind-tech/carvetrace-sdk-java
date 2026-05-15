@@ -22,10 +22,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.carvetrace.protocol.chain.HashComputer;
-import io.carvetrace.protocol.codec.OndeEventCodec;
+import io.carvetrace.protocol.codec.CarveEventCodec;
 import io.carvetrace.protocol.crypto.KeyFingerprint;
-import io.carvetrace.protocol.event.EventHash;
 import io.carvetrace.protocol.event.CarveEvent;
+import io.carvetrace.protocol.event.EventHash;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -46,8 +46,8 @@ import org.junit.jupiter.api.Test;
  * </ul>
  *
  * <p>If a future change accidentally introduces a dependency on proprietary code (e.g. by importing
- * {@code io.onde.store.*} or {@code io.carvetrace.sdk.pro.*}), this test moves to a different module and
- * the open-SDK self-sufficiency claim breaks. Keep that boundary intact.
+ * {@code io.onde.store.*} or {@code io.carvetrace.sdk.pro.*}), this test moves to a different
+ * module and the open-SDK self-sufficiency claim breaks. Keep that boundary intact.
  */
 class EventSignerSmokeTest {
 
@@ -105,9 +105,9 @@ class EventSignerSmokeTest {
                 verifier.verify(signature),
                 "signature must verify against the producer's own public key");
 
-        // 8. Canonical round-trip via OndeEventCodec.
-        byte[] serialised = OndeEventCodec.encode(event);
-        CarveEvent decoded = OndeEventCodec.decode(serialised);
+        // 8. Canonical round-trip via CarveEventCodec.
+        byte[] serialised = CarveEventCodec.encode(event);
+        CarveEvent decoded = CarveEventCodec.decode(serialised);
         assertEquals(event, decoded, "encode → decode must be lossless");
         assertArrayEquals(signature, decoded.producerSignature());
 

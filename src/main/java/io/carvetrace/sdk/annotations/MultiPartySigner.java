@@ -21,8 +21,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Type-level annotation for a Spring bean (or any framework-managed object) that implements
- * {@code io.carvetrace.sdk.multiparty.MultiPartyEventSigner} and should be auto-registered against the
+ * Type-level annotation for a Spring bean (or any framework-managed object) that implements {@code
+ * io.carvetrace.sdk.multiparty.MultiPartyEventSigner} and should be auto-registered against the
  * {@code MultiPartySignerRegistry} under {@link #alias()}.
  *
  * <p>The annotation is consumed by the Spring auto-config in {@code

@@ -22,8 +22,8 @@ import java.lang.annotation.Target;
 
 /**
  * Marks a method as a human-oversight handler for an AI inference event. The CarveTrace runtime
- * auto-emits a {@code HumanOversightEvent} payload after the method returns, binding the
- * reviewer's identity + signature + decision to the inference event referenced via {@link
+ * auto-emits a {@code HumanOversightEvent} payload after the method returns, binding the reviewer's
+ * identity + signature + decision to the inference event referenced via {@link
  * #inferenceHashParam()}.
  *
  * <p>Maps to EU AI Act Article 12.2(d) (human oversight measures).
@@ -37,8 +37,8 @@ import java.lang.annotation.Target;
  * }
  * }</pre>
  *
- * <p>Status : annotation surface designed; runtime hook deferred to step-22 follow-up
- * (see `/tmp/repackaging-full-shipped.md`).
+ * <p>Status : annotation surface designed; runtime hook deferred to step-22 follow-up (see
+ * `/tmp/repackaging-full-shipped.md`).
  *
  * @since 0.2.0 (REPACKAGING.FULL step 22)
  */
@@ -46,7 +46,9 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)
 public @interface CarveOversight {
 
-    /** Producer chain to write the oversight event onto (typically the same as the inference chain). */
+    /**
+     * Producer chain to write the oversight event onto (typically the same as the inference chain).
+     */
     String chain();
 
     /** How to obtain the reviewer's signing key. Default : SDK-managed key per reviewerId. */

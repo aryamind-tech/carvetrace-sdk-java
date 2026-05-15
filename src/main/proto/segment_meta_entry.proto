@@ -23,10 +23,10 @@ option java_package = "io.carvetrace.sdk.chain.proto";
 option java_multiple_files = true;
 option java_outer_classname = "SegmentMetaEntryProto";
 
-// .owp persisted — DO NOT renumber, DO NOT reuse field numbers. The
+// .ctp persisted — DO NOT renumber, DO NOT reuse field numbers. The
 // {segment_root, leaf_count} pair is the cryptographic fingerprint of a
 // sealed segment and is referenced by SegmentRotation lifecycle events
-// inside .owp witnesses.
+// inside .ctp witnesses.
 message SegmentMetaEntry {
     bytes  segment_root = 1;  // 32 bytes — Merkle root over the segment's event-hash leaves
     uint64 leaf_count   = 2;  // number of leaves (= event_count at seal time)
