@@ -17,9 +17,9 @@ syntax = "proto3";
 //   - Witness lookups for the SegmentRotation lifecycle event payload
 //     (D43.2 R3 anchor linkage).
 
-package io.carvetrace.sdk.chain;
+package com.carvetrace.sdk.chain;
 
-option java_package = "io.carvetrace.sdk.chain.proto";
+option java_package = "com.carvetrace.sdk.chain.proto";
 option java_multiple_files = true;
 option java_outer_classname = "SegmentMetaEntryProto";
 

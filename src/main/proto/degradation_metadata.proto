@@ -18,9 +18,9 @@ syntax = "proto3";
 // millis at recovery; the durability of the event in client-visible
 // query/witness output is then promoted from DEGRADED to REGIONAL.
 
-package io.carvetrace.sdk.chain;
+package com.carvetrace.sdk.chain;
 
-option java_package = "io.carvetrace.sdk.chain.proto";
+option java_package = "com.carvetrace.sdk.chain.proto";
 option java_multiple_files = true;
 option java_outer_classname = "DegradationMetadataProto";
 

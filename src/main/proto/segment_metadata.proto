@@ -4,7 +4,7 @@ syntax = "proto3";
 //
 // Stored in the cf_segments column family of CasStore, keyed by the
 // UTF-8 string "producerId/segmentId". Records describe a single
-// MappedByteBuffer segment file (see io.carvetrace.protocol.segment.CarvetraceSegment).
+// MappedByteBuffer segment file (see com.carvetrace.protocol.segment.CarvetraceSegment).
 //
 // Lifecycle:
 //   created_at + first_hash : populated on segment creation, after the
@@ -17,9 +17,9 @@ syntax = "proto3";
 //                             when the Merkle tree builder is wired up;
 //                             stays empty until then.
 
-package io.carvetrace.sdk.chain;
+package com.carvetrace.sdk.chain;
 
-option java_package = "io.carvetrace.sdk.chain.proto";
+option java_package = "com.carvetrace.sdk.chain.proto";
 option java_multiple_files = true;
 option java_outer_classname = "SegmentMetadataProto";
 
