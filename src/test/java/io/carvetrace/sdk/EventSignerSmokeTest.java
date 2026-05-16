@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Acceptance smoke test for prompt 07.06.2 — the open SDK must be sufficient on its own to produce
- * a signed, verifiable Onde event. This test deliberately uses ONLY:
+ * a signed, verifiable Carvetrace event. This test deliberately uses ONLY:
  *
  * <ul>
  *   <li>{@code io.carvetrace.sdk.*} (this Apache 2.0 module)
@@ -46,14 +46,14 @@ import org.junit.jupiter.api.Test;
  * </ul>
  *
  * <p>If a future change accidentally introduces a dependency on proprietary code (e.g. by importing
- * {@code io.onde.store.*} or {@code io.carvetrace.sdk.pro.*}), this test moves to a different
+ * {@code io.carvetrace.store.*} or {@code io.carvetrace.sdk.pro.*}), this test moves to a different
  * module and the open-SDK self-sufficiency claim breaks. Keep that boundary intact.
  */
 class EventSignerSmokeTest {
 
     @Test
     @DisplayName(
-            "third-party producer can build, sign, serialise, and verify an Onde event "
+            "third-party producer can build, sign, serialise, and verify an Carvetrace event "
                     + "using only the open SDK")
     void thirdPartyProducerEndToEnd() throws Exception {
         // 1. ECDSA P-256 keypair via the JDK stdlib — no BouncyCastle, no proprietary code.
@@ -61,7 +61,7 @@ class EventSignerSmokeTest {
         gen.initialize(new ECGenParameterSpec("secp256r1"));
         KeyPair keyPair = gen.generateKeyPair();
 
-        // 2. Producer's key fingerprint — onde-protocol primitive.
+        // 2. Producer's key fingerprint — carvetrace-protocol primitive.
         byte[] fingerprint = KeyFingerprint.fingerprint(keyPair.getPublic());
         assertEquals(HashComputer.PRODUCER_KEY_FINGERPRINT_LENGTH, fingerprint.length);
 
@@ -72,7 +72,7 @@ class EventSignerSmokeTest {
         byte[] payload = "third-party event".getBytes(StandardCharsets.UTF_8);
         List<EventHash> intendedAfter = List.of();
 
-        // 4. Canonical preimage + event hash via onde-protocol.
+        // 4. Canonical preimage + event hash via carvetrace-protocol.
         byte[] preimage =
                 HashComputer.preimage(parent, hlc, schemaHash, fingerprint, payload, intendedAfter);
         EventHash hash =

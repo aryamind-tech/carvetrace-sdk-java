@@ -17,7 +17,7 @@ package io.carvetrace.sdk.annotations;
 
 /**
  * Ordering mode for {@link CarveConsumer}-annotated methods (D44.7, prompt 09.08). Maps to the
- * three guarantees Onde's protocol provides per D44.1:
+ * three guarantees Carvetrace's protocol provides per D44.1:
  *
  * <ul>
  *   <li>{@link #CHAIN} — Default. Events delivered in chain order (HARD per-producer ordering via
@@ -32,8 +32,8 @@ package io.carvetrace.sdk.annotations;
  *       {@code @CarveAggregationProducer} machinery (D44.6) for read-side aggregation.
  * </ul>
  *
- * <p>The dispatch runtime that interprets these modes lives in {@code onde-sdk-java-pro}
- * (proprietary); the enum itself ships with the annotation in {@code onde-sdk-java-core} (Apache
+ * <p>The dispatch runtime that interprets these modes lives in {@code carvetrace-sdk-java-pro}
+ * (proprietary); the enum itself ships with the annotation in {@code carvetrace-sdk-java-core} (Apache
  * 2.0) so any consumer can declare an ordering preference.
  */
 public enum Ordering {

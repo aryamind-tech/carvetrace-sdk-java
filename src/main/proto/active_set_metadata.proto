@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-// Onde — per-event Active Set Metadata (prompt 02.07b, invariant I-AS-4).
+// Carvetrace — per-event Active Set Metadata (prompt 02.07b, invariant I-AS-4).
 //
 // Stored in CasStore's cf_active_set_meta column family, keyed by the raw
 // 32-byte SHA-256 of the event hash. Records the cluster's active set at
@@ -29,6 +29,6 @@ message ActiveSetMetadata {
     repeated string backup_node_ids       = 3;
     uint32          min_replicas          = 4;
 
-    // Reserved range for explicit future use; see OndeEventProto for rationale.
+    // Reserved range for explicit future use; see CarvetraceEventProto for rationale.
     reserved 100 to 127;
 }

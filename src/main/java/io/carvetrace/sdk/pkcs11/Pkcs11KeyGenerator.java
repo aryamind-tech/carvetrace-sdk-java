@@ -40,7 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * the JNI boundary. The returned {@link Result#publicKey()} is a JCA {@link PublicKey} suitable for
  * {@code KeyFingerprint.fingerprint(...)} computation by the caller.
  *
- * <p>Used by {@code onde key gen --pkcs11} (in the proprietary {@code onde-cli}). Importing a key
+ * <p>Used by {@code carvetrace key gen --pkcs11} (in the proprietary {@code carvetrace-cli}). Importing a key
  * generated outside the HSM defeats the point of HSM custody — there would be a window when the
  * private scalar is on disk in plaintext — so this class deliberately offers only on-HSM
  * generation.
@@ -60,7 +60,7 @@ public final class Pkcs11KeyGenerator {
 
     /**
      * Generate a fresh ECDSA P-256 keypair on the token at {@code (libraryPath, slotId)} under
-     * {@code keyAlias}. Fails if the alias is already present (callers must {@code onde key delete
+     * {@code keyAlias}. Fails if the alias is already present (callers must {@code carvetrace key delete
      * --pkcs11} first if they want to overwrite).
      *
      * @param libraryPath absolute path to the vendor PKCS#11 library
@@ -192,7 +192,7 @@ public final class Pkcs11KeyGenerator {
                         nsfe);
             }
             Class<?> x500Name = Class.forName("sun.security.x509.X500Name");
-            Object dn = x500Name.getConstructor(String.class).newInstance("CN=onde-pkcs11");
+            Object dn = x500Name.getConstructor(String.class).newInstance("CN=carvetrace-pkcs11");
             Method getSelfCert =
                     certAndKeyGen.getMethod("getSelfCertificate", x500Name, long.class);
             // Validity 1 day — cert is throwaway.
@@ -222,7 +222,7 @@ public final class Pkcs11KeyGenerator {
 
     private static Provider installSunPkcs11Provider(Path libraryPath, int slotId) {
         String providerName =
-                "OndeKeyGen_" + slotId + "_" + Integer.toHexString(libraryPath.hashCode());
+                "CarvetraceKeyGen_" + slotId + "_" + Integer.toHexString(libraryPath.hashCode());
         Provider existing = Security.getProvider("SunPKCS11-" + providerName);
         if (existing != null) {
             return existing;

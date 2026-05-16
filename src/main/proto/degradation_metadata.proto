@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-// Onde — Degradation Metadata
+// Carvetrace — Degradation Metadata
 //
 // Stored in the cf_degradation column family of CasStore, keyed by the raw
 // 32-byte SHA-256 of the affected event. One entry per event written
@@ -10,7 +10,7 @@ syntax = "proto3";
 // entering DEGRADED state and either recovering (→ REGIONAL) or expiring
 // the grace period (→ WRITE_BLOCKED). Window ids are operational metadata
 // only — they are NOT folded into the canonical hash preimage. Per the
-// prompt: "Add degradation_window_id field to OndeEvent payload metadata
+// prompt: "Add degradation_window_id field to CarvetraceEvent payload metadata
 // (not to the hash preimage — this is operational metadata)".
 //
 // restored_at is 0 while the event is still pending recovery. Once the
@@ -33,6 +33,6 @@ message DegradationMetadata {
     int64  degraded_at           = 2;  // millis since epoch — when the event was written
     int64  restored_at           = 3;  // millis since epoch — when backup acked replay (0 if pending)
 
-    // Reserved range for explicit future use; see OndeEventProto for rationale.
+    // Reserved range for explicit future use; see CarvetraceEventProto for rationale.
     reserved 100 to 127;
 }

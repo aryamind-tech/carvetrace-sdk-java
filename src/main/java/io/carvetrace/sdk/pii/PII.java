@@ -22,7 +22,7 @@ import java.lang.annotation.Target;
 
 /**
  * Marks a field on a payload class as personal data (PII / personally identifiable information).
- * The Onde SDK applies the application-configured {@link Pseudonymizer} to such fields
+ * The Carvetrace SDK applies the application-configured {@link Pseudonymizer} to such fields
  * automatically at produce-time. Maps to RGPD Article 32 ("security of processing") and EU AI Act
  * Article 12.2(c) (pseudonymization).
  *

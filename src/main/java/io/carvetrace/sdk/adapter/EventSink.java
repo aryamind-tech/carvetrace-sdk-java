@@ -27,14 +27,14 @@ import java.util.List;
  * <p>Implementations include:
  *
  * <ul>
- *   <li>{@code onde-sdk-adapter-rocksdb} — writes into the standard Onde column families ({@code
+ *   <li>{@code carvetrace-sdk-adapter-rocksdb} — writes into the standard Carvetrace column families ({@code
  *       cf_heads}, {@code cf_segments}, etc.) and the F-STORE-QUERY-1 indices ({@code
  *       cf_type_time}, {@code cf_seq}, {@code cf_schema}).
- *   <li>{@code onde-sdk-adapter-file} — writes into a flat directory of one-event-per-file or
+ *   <li>{@code carvetrace-sdk-adapter-file} — writes into a flat directory of one-event-per-file or
  *       builds a rolling archive set the CarvePackager reads.
- *   <li>{@code onde-sdk-adapter-kafka} — republishes signed events to a downstream topic for
+ *   <li>{@code carvetrace-sdk-adapter-kafka} — republishes signed events to a downstream topic for
  *       evidence-aware consumers.
- *   <li>{@code onde-sdk-adapter-s3} — uploads packaged {@code .ctp} archive objects directly.
+ *   <li>{@code carvetrace-sdk-adapter-s3} — uploads packaged {@code .ctp} archive objects directly.
  * </ul>
  *
  * <h2>Semantic contract</h2>

@@ -37,7 +37,7 @@ import java.util.Optional;
  * merkleRoot} field of the proto integrity-protects them, but in fact the chain hash already
  * protects them too: any byte change in any sub-event changes the proto-encoded payload, which
  * changes the CarveEvent's preimage, which the {@code io.carvetrace.verify.chain.ChainVerifier} (in
- * the sibling Apache 2.0 {@code onde-verify} module) catches.
+ * the sibling Apache 2.0 {@code carvetrace-verify} module) catches.
  */
 public final class CompoundEvent {
 

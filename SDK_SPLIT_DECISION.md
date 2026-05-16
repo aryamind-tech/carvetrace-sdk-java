@@ -1,6 +1,6 @@
 # SDK_SPLIT_DECISION
 
-Authoritative record of the **onde-sdk-java → onde-sdk-java-core / onde-sdk-java-pro** split.
+Authoritative record of the **carvetrace-sdk-java → carvetrace-sdk-java-core / carvetrace-sdk-java-pro** split.
 Produced for prompt **07.06**. The locked strategy is described in the prompt itself; this
 document captures the per-symbol decisions and the rationale used to apply that strategy to the
 existing source tree.
@@ -13,17 +13,17 @@ existing source tree.
 
 > "Does this reduce operational pain in production?" → **pro**
 >
-> "Is this required to produce a valid Onde event?" → **core**
+> "Is this required to produce a valid Carvetrace event?" → **core**
 >
 > When in doubt, default to **pro**. The public surface should be small and stable; the pro
 > surface can grow over time without breaking public API contracts.
 
-## Apache 2.0 core (`io.carvetrace:onde-sdk-java-core`, public, ships at MVP)
+## Apache 2.0 core (`io.carvetrace:carvetrace-sdk-java-core`, public, ships at MVP)
 
 | Symbol                                               | Verdict | Rationale                                                                                                                                                       |
 |------------------------------------------------------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `io.carvetrace.sdk.annotations.OndeProducer`               | core    | Marker annotation. Pure declarative surface, zero runtime. Lets user code compile against a stable symbol while the framework that interprets it ships in pro.  |
-| `io.carvetrace.sdk.annotations.OndeConsumer`               | core    | Same — marker only.                                                                                                                                             |
+| `io.carvetrace.sdk.annotations.CarvetraceProducer`               | core    | Marker annotation. Pure declarative surface, zero runtime. Lets user code compile against a stable symbol while the framework that interprets it ships in pro.  |
+| `io.carvetrace.sdk.annotations.CarvetraceConsumer`               | core    | Same — marker only.                                                                                                                                             |
 | `io.carvetrace.sdk.annotations.CarveAggregationProducer`    | core    | Same — declarative T11 surface; runtime processor is pro.                                                                                                       |
 | `io.carvetrace.sdk.compound.CompoundEvent` (read-side)     | core    | T22 compound events are part of the CarveEvent protocol — receiving code MUST decode them to interpret a payload that carries the compound magic prefix.        |
 | `io.carvetrace.sdk.compound.SubEvent`                      | core    | Plain immutable record describing one sub-event. Required to read T22 compounds.                                                                                |
@@ -33,8 +33,8 @@ existing source tree.
 
 The prompt names the following Core deliverables: *event builder · signer · serializer ·
 self-verifier · hash chain helpers · HLC helpers*. These primitives already exist in the
-sibling Apache 2.0 module **`io.carvetrace:onde-protocol`** (transitive dependency of core) and in
-**`io.carvetrace:onde-verify`**. Maven Central consumers of `onde-sdk-java-core` get them for free:
+sibling Apache 2.0 module **`io.carvetrace:carvetrace-protocol`** (transitive dependency of core) and in
+**`io.carvetrace:carvetrace-verify`**. Maven Central consumers of `carvetrace-sdk-java-core` get them for free:
 
 | Prompt taxonomy   | Where it lives today                                                                          |
 |-------------------|-----------------------------------------------------------------------------------------------|
@@ -55,14 +55,14 @@ split. Recorded here so the next prompt that revisits "canonical bytes" wording 
 CBOR is already in place.
 
 **Signer gap closed (07.06.2, 2026-05-08)**: `EventSigner` was originally categorized as
-proprietary and lived at `io.carvetrace.store.crypto.EventSigner` under BUSL `onde-store/store-server`.
+proprietary and lived at `io.carvetrace.store.crypto.EventSigner` under BUSL `carvetrace-store/store-server`.
 The 07.06.2 prompt revisited that decision and moved it to **`io.carvetrace.sdk.EventSigner`** in this
 Apache 2.0 module. See the decision log entry below for rationale; the smoke test in
 `src/test/java/io/carvetrace/sdk/EventSignerSmokeTest.java` proves end-to-end producibility on the
 open layer (generate keypair → build CarveEvent → sign preimage → serialise → verify) using only
 `io.carvetrace.sdk.*`, `io.carvetrace.protocol.*`, and `java.security.*`.
 
-## Proprietary pro (`io.carvetrace:onde-sdk-java-pro`, private, deferred to post-MVP)
+## Proprietary pro (`io.carvetrace:carvetrace-sdk-java-pro`, private, deferred to post-MVP)
 
 | Symbol                                                 | Verdict | Rationale                                                                                                                                                              |
 |--------------------------------------------------------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -88,7 +88,7 @@ implemented today; each is filled in post-MVP when a paying customer drives the 
 - Schema registry client integration
 - Migration helpers for schema evolution
 - Observability hooks (Micrometer metrics, OpenTelemetry traces)
-- Connection pool management for Onde Store gRPC clients
+- Connection pool management for Carvetrace Store gRPC clients
 - Health check endpoints
 
 ## Deletions
@@ -107,29 +107,29 @@ implemented today; each is filled in post-MVP when a paying customer drives the 
 | `CompoundEventAcceptanceTest`          | 4     | pro         | All four tests use `EventProducer.writeCompound()` (pro) to produce the compound under test, then exercise core decode helpers as part of the assertions. Stays whole in pro. |
 | `LifecycleAcceptanceTest`              | 4     | pro         | Tests `LifecycleApiImpl` against BUSL `ProducerContext`. Pure pro path.                                                                                                      |
 | `ReorderBufferTest`                    | 9     | pro         | Tests pro `ReorderBuffer` directly. Pure pro path.                                                                                                                           |
-| **NEW** `CompoundEventCoreTest`        | 3     | core        | Newly-written core test exercising decode-only paths against `CompoundEventCodec` (`onde-protocol`) so the public artifact has end-to-end test coverage on its own surface.  |
+| **NEW** `CompoundEventCoreTest`        | 3     | core        | Newly-written core test exercising decode-only paths against `CompoundEventCodec` (`carvetrace-protocol`) so the public artifact has end-to-end test coverage on its own surface.  |
 
 **Splitting note**: `CompoundEventAcceptanceTest` covers both the core decode side (`CompoundEvent.from`,
 `isCompound`, `verifyMerkleRoot`) and the pro encode/write side (`CompoundWriteBuilder`). All four
 existing tests use `EventProducer` to construct the compound under test, so the existing tests
 cannot run without pro; rather than splitting an existing test mid-arrange, I added a fresh
-`CompoundEventCoreTest` that synthesizes a `CompoundPayload` via `onde-protocol`'s
+`CompoundEventCoreTest` that synthesizes a `CompoundPayload` via `carvetrace-protocol`'s
 `CompoundEventCodec.encode(...)` directly and asserts the core decode contract end-to-end. The
 prompt's "split into two" language is honored in spirit: the core decode contract is independently
 tested by a core-resident test.
 
 Resulting per-repo test counts:
 
-- **onde-sdk-java-core**: 3 tests (1 file: `CompoundEventCoreTest`)
-- **onde-sdk-java-pro**: 27 tests (5 files: existing tests, repackaged into `io.carvetrace.sdk.pro.*`)
+- **carvetrace-sdk-java-core**: 3 tests (1 file: `CompoundEventCoreTest`)
+- **carvetrace-sdk-java-pro**: 27 tests (5 files: existing tests, repackaged into `io.carvetrace.sdk.pro.*`)
 
 ## Out of scope (per the prompt)
 
-- **onde-adapters** has three poms (`adapters-s3-sink`, `adapters-postgres-cdc`, parent) that
-  declare a dependency on `<artifactId>onde-sdk-java</artifactId>`. After this split the artifact
+- **carvetrace-adapters** has three poms (`adapters-s3-sink`, `adapters-postgres-cdc`, parent) that
+  declare a dependency on `<artifactId>carvetrace-sdk-java</artifactId>`. After this split the artifact
   no longer exists under that name — adapter builds will break. Per the prompt's explicit
   Out-of-scope clause ("Updating downstream consumers of the SDK ... handled in next prompts as
-  needed"), **fix-up of `onde-adapters` is deferred**. The `onde-adapters` module is post-v1
+  needed"), **fix-up of `carvetrace-adapters` is deferred**. The `carvetrace-adapters` module is post-v1
   parking per the project layout, so no v1 launch path is impacted.
 - Building out the pro features (post-MVP, customer-driven).
 - Publishing pro anywhere — proprietary, private distribution bundled with commercial license.
@@ -145,12 +145,12 @@ listed here, update this file in the same commit so the split stays auditable.
 ### 2026-05-08 — `EventSigner` moved from proprietary to Apache 2.0 (prompt 07.06.2)
 
 **Decision.** The ECDSA-P256 signing primitive `EventSigner` moved from
-`io.carvetrace.store.crypto.EventSigner` (BUSL, in `onde-store/store-server`) to
+`io.carvetrace.store.crypto.EventSigner` (BUSL, in `carvetrace-store/store-server`) to
 `io.carvetrace.sdk.EventSigner` (Apache 2.0, in this module). The proprietary copy was deleted.
 
 **Rationale.**
 
-- Open SDK must be sufficient to produce verifiable Onde events. If signing is closed,
+- Open SDK must be sufficient to produce verifiable Carvetrace events. If signing is closed,
   third-party producers cannot be written without the proprietary stack — that contradicts the
   "no trust required" / "verify independently" pitch.
 - `EventSigner` is mechanical application of a published algorithm (DER-ECDSA over the canonical
@@ -172,17 +172,17 @@ listed here, update this file in the same commit so the split stays auditable.
   helper had to move with `EventSigner`.
 - The class exposes a static `algorithm()` accessor returning `"SHA256withECDSA"`, so verifiers
   pin the same algorithm name without duplicating the literal.
-- Callers (4 files in `onde-store/store-server`) had their imports updated:
+- Callers (4 files in `carvetrace-store/store-server`) had their imports updated:
   `ProducerContext`, `NodeIdentity`, `SingleNodeProducerIntegrationTest`, `CryptoTest`.
   `NodeIdentity` and `CryptoTest` were same-package as the old class — they gained explicit
   `import io.carvetrace.sdk.EventSigner;` lines.
-- `onde-store/store-server` now declares a compile dep on `io.carvetrace:onde-sdk-java-core`. This is
+- `carvetrace-store/store-server` now declares a compile dep on `io.carvetrace:carvetrace-sdk-java-core`. This is
   one-way: BUSL → Apache. No reverse direction (the Apache core has zero dependency on
   `store-server`).
 
 **What stays in pro.**
 
-The proprietary `onde-sdk-java-pro` retains (or will gain, post-MVP) the *operational*
+The proprietary `carvetrace-sdk-java-pro` retains (or will gain, post-MVP) the *operational*
 sophistication on top of this primitive:
 
 - Batching producers with backpressure

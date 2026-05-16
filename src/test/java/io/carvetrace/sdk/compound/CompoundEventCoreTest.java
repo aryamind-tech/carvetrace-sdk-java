@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Core-only acceptance for the read-side compound surface (T22). Exercises {@link
  * CompoundEvent#from(CarveEvent)} and {@link CompoundEvent#isCompound(CarveEvent)} against payloads
- * built directly via {@link CompoundEventCodec} from {@code onde-protocol} — no producer, no BUSL
+ * built directly via {@link CompoundEventCodec} from {@code carvetrace-protocol} — no producer, no BUSL
  * store wiring. The pro repo carries the end-to-end producer/decoder integration test.
  */
 class CompoundEventCoreTest {

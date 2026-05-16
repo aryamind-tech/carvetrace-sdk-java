@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2026 Aryamind SARL. All rights reserved.
  *
- * This file is part of Onde commercial software.
+ * This file is part of Carvetrace commercial software.
  * Use is governed by the proprietary license at the repository root
  * (see LICENSE file). Commercial license terms apply.
  *
@@ -709,7 +709,7 @@ public class CasStore implements AutoCloseable {
      * Mark a previously-DEGRADED event as recovered: sets {@code restored_at} on the existing
      * cf_degradation entry. No-op if the event has no entry. The entry is intentionally kept (not
      * deleted) so audits can prove the event ever passed through DEGRADED — see T5 §10.3 "An
-     * auditor querying Onde Witness sees the complete history including degradation windows".
+     * auditor querying Carvetrace Witness sees the complete history including degradation windows".
      */
     public void markEventRestored(EventHash eventHash, long restoredAtMillis) {
         ensureOpen();

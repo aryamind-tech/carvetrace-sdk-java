@@ -21,7 +21,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a method as an Onde event producer (T33).
+ * Marks a method as an Carvetrace event producer (T33).
  *
  * <h2>Multi-party signing (D49.7)</h2>
  *

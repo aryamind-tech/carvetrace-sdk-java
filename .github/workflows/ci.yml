@@ -35,23 +35,23 @@ jobs:
       - name: Build & test
         env:
           GITHUB_ACTOR: ${{ github.actor }}
-          # Cross-repo dep resolution (e.g. onde-protocol) needs read access
+          # Cross-repo dep resolution (e.g. carvetrace-protocol) needs read access
           # to other aryamind-tech/* packages, which the auto-provisioned
           # secrets.GITHUB_TOKEN does NOT grant. Use the org-scoped PAT.
-          GITHUB_TOKEN_READ: ${{ secrets.ONDE_PACKAGES_PAT }}
+          GITHUB_TOKEN_READ: ${{ secrets.CARVETRACE_PACKAGES_PAT }}
           # Kept for any tooling that still reads GITHUB_TOKEN directly.
-          GITHUB_TOKEN: ${{ secrets.ONDE_PACKAGES_PAT }}
+          GITHUB_TOKEN: ${{ secrets.CARVETRACE_PACKAGES_PAT }}
         run: mvn -B -ntp -s settings.xml spotless:check checkstyle:check clean verify
 
       # Tripwire: the SDK jar must contain only io.carvetrace.sdk.* classes.
-      # Anything else (a stray onde-server import, an accidentally
+      # Anything else (a stray carvetrace-server import, an accidentally
       # shaded gRPC class) breaks the framework-agnostic contract and
       # should fail the build, not ship to Maven Central.
       - name: Audit jar contents
         run: |
-          jar tf target/onde-sdk-java-*.jar \
+          jar tf target/carvetrace-sdk-java-*.jar \
             | grep -E '\.class$' \
-            | grep -v -E '^io/onde/sdk/' \
+            | grep -v -E '^io/carvetrace/sdk/' \
             > unexpected-classes.txt || true
           if [ -s unexpected-classes.txt ]; then
             echo "::error::SDK jar contains classes outside io.carvetrace.sdk.*"

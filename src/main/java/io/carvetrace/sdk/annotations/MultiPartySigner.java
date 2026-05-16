@@ -26,7 +26,7 @@ import java.lang.annotation.Target;
  * {@code MultiPartySignerRegistry} under {@link #alias()}.
  *
  * <p>The annotation is consumed by the Spring auto-config in {@code
- * onde-sdk-java-pro-spring-boot-starter}: every bean annotated with {@code @MultiPartySigner} is
+ * carvetrace-sdk-java-pro-spring-boot-starter}: every bean annotated with {@code @MultiPartySigner} is
  * registered under its declared alias. The aliases declared by an {@code @CarveProducer.coSigners}
  * or {@code @CarveProducer.thresholdSigners} array MUST match these registered aliases; missing
  * matches fail fast at startup with a descriptive error.

@@ -196,7 +196,7 @@ public final class Pkcs11EventSigner {
      * Public key associated with the alias, or {@code null} if the token did not store a
      * certificate alongside the key. Callers that need the public key for fingerprint computation
      * should either ensure a cert is stored on the token or provide the public key via a separate
-     * channel (e.g. read from the {@code onde key gen --pkcs11} output).
+     * channel (e.g. read from the {@code carvetrace key gen --pkcs11} output).
      */
     public PublicKey publicKey() {
         return publicKey;
@@ -244,7 +244,7 @@ public final class Pkcs11EventSigner {
      */
     private static Provider installSunPkcs11Provider(Path libraryPath, int slotId) {
         String providerName =
-                "OndePkcs11_" + slotId + "_" + Integer.toHexString(libraryPath.hashCode());
+                "CarvetracePkcs11_" + slotId + "_" + Integer.toHexString(libraryPath.hashCode());
         Provider existing = Security.getProvider("SunPKCS11-" + providerName);
         if (existing != null) {
             return existing;

@@ -26,12 +26,12 @@ import java.util.Optional;
  * <h2>Two implementations ship in v0.1.0 (D47.3)</h2>
  *
  * <ul>
- *   <li>{@code StoreBackedChainHeadStore} (in {@code onde-store/store-server}) — adapts the
+ *   <li>{@code StoreBackedChainHeadStore} (in {@code carvetrace-store/store-server}) — adapts the
  *       existing {@code CasStore.getHead} / {@code compareAndSwap} on the {@code cf_heads} column
- *       family. Used when the producer is connected to Onde Store.
- *   <li>{@code EmbeddedChainHeadStore} (in {@code onde-sdk-java-pro}) — backed by a standalone
+ *       family. Used when the producer is connected to Carvetrace Store.
+ *   <li>{@code EmbeddedChainHeadStore} (in {@code carvetrace-sdk-java-pro}) — backed by a standalone
  *       embedded RocksDB instance the SDK manages itself. Used in SDK-only deployments where no
- *       Onde Store is available.
+ *       Carvetrace Store is available.
  * </ul>
  *
  * <h2>Threading</h2>
@@ -42,9 +42,9 @@ import java.util.Optional;
  *
  * <h2>Module placement</h2>
  *
- * <p>The interface lives in {@code onde-sdk-java-core} (Apache 2.0) so both proprietary
+ * <p>The interface lives in {@code carvetrace-sdk-java-core} (Apache 2.0) so both proprietary
  * implementations can reference it without creating a circular dependency between {@code
- * onde-sdk-java-pro} and {@code onde-store}. Mirrors the 09.08 {@link
+ * carvetrace-sdk-java-pro} and {@code carvetrace-store}. Mirrors the 09.08 {@link
  * io.carvetrace.sdk.aggregation.DeduplicationIndex} cycle-break (D44.4).
  */
 public interface ChainHeadStore {

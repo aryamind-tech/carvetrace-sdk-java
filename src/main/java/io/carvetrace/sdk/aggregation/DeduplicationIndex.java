@@ -27,13 +27,13 @@ import io.carvetrace.protocol.event.CarveEvent;
  * <h2>Two implementations ship in v0.1.0 (D44.4)</h2>
  *
  * <ul>
- *   <li>{@code StoreBackedDeduplicationIndex} (in {@code onde-store/store-server}) — backed by the
+ *   <li>{@code StoreBackedDeduplicationIndex} (in {@code carvetrace-store/store-server}) — backed by the
  *       existing RocksDB {@code cf_dedup} column family on a CasStore instance. Used when the
- *       producer is connected to Onde Store. Atomicity comes from RocksDB {@code
+ *       producer is connected to Carvetrace Store. Atomicity comes from RocksDB {@code
  *       OptimisticTransactionDB} primitives.
- *   <li>{@code EmbeddedDeduplicationIndex} (in {@code onde-sdk-java-pro}) — backed by a standalone
+ *   <li>{@code EmbeddedDeduplicationIndex} (in {@code carvetrace-sdk-java-pro}) — backed by a standalone
  *       embedded RocksDB instance the SDK manages itself. Used in SDK-only deployments where no
- *       Onde Store is available.
+ *       Carvetrace Store is available.
  * </ul>
  *
  * <p>Both implementations rebuild from chain replay if the local index is missing or corrupted. The
@@ -49,10 +49,10 @@ import io.carvetrace.protocol.event.CarveEvent;
  *
  * <h2>Module placement</h2>
  *
- * <p>The interface lives in {@code onde-sdk-java-core} (Apache 2.0) so both proprietary
- * implementations — and {@code ProducerContext} in {@code onde-store} — can reference it without
- * creating a circular dependency between {@code onde-sdk-java-pro} and {@code onde-store}. D44.4
- * lists the interface under {@code onde-sdk-java-pro}; the move to {@code -core} is a cycle-break
+ * <p>The interface lives in {@code carvetrace-sdk-java-core} (Apache 2.0) so both proprietary
+ * implementations — and {@code ProducerContext} in {@code carvetrace-store} — can reference it without
+ * creating a circular dependency between {@code carvetrace-sdk-java-pro} and {@code carvetrace-store}. D44.4
+ * lists the interface under {@code carvetrace-sdk-java-pro}; the move to {@code -core} is a cycle-break
  * implementation detail with no semantic change to the contract.
  */
 public interface DeduplicationIndex {

@@ -1,10 +1,10 @@
 syntax = "proto3";
 
-// Onde — Segment Metadata
+// Carvetrace — Segment Metadata
 //
 // Stored in the cf_segments column family of CasStore, keyed by the
 // UTF-8 string "producerId/segmentId". Records describe a single
-// MappedByteBuffer segment file (see io.carvetrace.protocol.segment.OndeSegment).
+// MappedByteBuffer segment file (see io.carvetrace.protocol.segment.CarvetraceSegment).
 //
 // Lifecycle:
 //   created_at + first_hash : populated on segment creation, after the
@@ -36,6 +36,6 @@ message SegmentMetadata {
     int64 closed_at   = 7;  // millis since epoch; 0 while open
     bytes merkle_root = 8;  // 32 bytes — populated in week 5
 
-    // Reserved range for explicit future use; see OndeEventProto for rationale.
+    // Reserved range for explicit future use; see CarvetraceEventProto for rationale.
     reserved 100 to 127;
 }

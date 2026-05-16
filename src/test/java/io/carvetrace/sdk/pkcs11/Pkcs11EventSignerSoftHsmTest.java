@@ -47,7 +47,7 @@ import org.junit.jupiter.api.io.TempDir;
  *   brew install softhsm              # macOS
  * </pre>
  *
- * Then re-run the build. Production CI images for {@code onde-sdk-java} install SoftHSM2 so this
+ * Then re-run the build. Production CI images for {@code carvetrace-sdk-java} install SoftHSM2 so this
  * test runs in CI even though it skips on stock developer laptops.
  */
 @EnabledIfSoftHsmAvailable
@@ -55,7 +55,7 @@ class Pkcs11EventSignerSoftHsmTest {
 
     private static final String PIN = "1234";
     private static final String SO_PIN = "12345678";
-    private static final String TOKEN_LABEL = "onde-test";
+    private static final String TOKEN_LABEL = "carvetrace-test";
     private static final int SLOT_ID = 0;
 
     private Path softhsmConfig;

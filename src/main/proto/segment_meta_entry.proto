@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-// Onde — Segment Meta Entry (D43, Phase 2b-ii)
+// Carvetrace — Segment Meta Entry (D43, Phase 2b-ii)
 //
 // Stored in the cf_segment_meta column family of CasStore, keyed by the
 // UTF-8 string "producerId/shardId/segmentId" (zero-padded segmentId, see
@@ -31,6 +31,6 @@ message SegmentMetaEntry {
     bytes  segment_root = 1;  // 32 bytes — Merkle root over the segment's event-hash leaves
     uint64 leaf_count   = 2;  // number of leaves (= event_count at seal time)
 
-    // Reserved range for explicit future use; see OndeEventProto for rationale.
+    // Reserved range for explicit future use; see CarvetraceEventProto for rationale.
     reserved 100 to 127;
 }

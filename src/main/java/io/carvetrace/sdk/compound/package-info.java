@@ -18,6 +18,6 @@
  * io.carvetrace.sdk.compound.CompoundEvent#from(io.carvetrace.protocol.event.CarveEvent)} probes a
  * payload for the compound magic prefix and returns the decoded sub-events; {@link
  * io.carvetrace.sdk.compound.SubEvent} is the per-sub-event record. The encode side (write builder,
- * producer wiring) lives in the proprietary {@code onde-sdk-java-pro} module.
+ * producer wiring) lives in the proprietary {@code carvetrace-sdk-java-pro} module.
  */
 package io.carvetrace.sdk.compound;

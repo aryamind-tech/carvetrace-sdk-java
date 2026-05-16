@@ -1,8 +1,8 @@
-# Week 3 SDK Audit — `onde-sdk-java`
+# Week 3 SDK Audit — `carvetrace-sdk-java`
 
 **Audit date:** 2026-05-01
 **Audited revision:** working tree (post prompts 03.01 → 03.05)
-**Spec source:** `~/projects/onde/docs/onde_technical_spec_v2.1.docx`
+**Spec source:** `~/projects/carvetrace/docs/carvetrace_technical_spec_v2.1.docx`
 **Audited code roots:**
 - `src/main/java/io/carvetrace/sdk/{causal,consumer,aggregation,annotations,compound,lifecycle,producer}`
 - `src/test/java/io/carvetrace/sdk/{causal,consumer,aggregation,compound}`
@@ -498,7 +498,7 @@ token is in play.
 treats that as "not a compound" — graceful, but indistinguishable from
 "wrong magic". A genuinely corrupted compound (matching magic, broken
 proto) silently degrades to "not a compound" rather than surfacing the
-corruption. *Severity: low.* Out of SDK scope (lives in onde-core);
+corruption. *Severity: low.* Out of SDK scope (lives in carvetrace-core);
 note for the spec's chain-verifier story.
 
 ## 4.4 (Low) `CausalContext` binding failures

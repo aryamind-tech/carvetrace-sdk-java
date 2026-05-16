@@ -10,27 +10,27 @@
     <version>0.1.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
-    <name>Onde SDK for Java — Core</name>
+    <name>Carvetrace SDK for Java — Core</name>
     <description>
-        Apache 2.0 core SDK for the Onde verifiable event system. Ships the
+        Apache 2.0 core SDK for the Carvetrace verifiable event system. Ships the
         minimal public surface a Java application needs to compile against
-        Onde's developer contract: the @CarveProducer / @CarveConsumer /
+        Carvetrace's developer contract: the @CarveProducer / @CarveConsumer /
         @CarveAggregationProducer annotations (T33) and the read-side
         CompoundEvent / SubEvent types for T22 atomic multi-output events.
 
         Primitives for creating, signing, serialising, and verifying
-        events live in the sibling Apache 2.0 modules onde-protocol
-        (transitive dependency of this artifact) and onde-verify. Users
+        events live in the sibling Apache 2.0 modules carvetrace-protocol
+        (transitive dependency of this artifact) and carvetrace-verify. Users
         of this artifact get those modules on the classpath for free.
 
         Production-grade extensions — fluent producer with batching and
         dedup, causal-context propagation, consumer-side reorder
         buffering, lifecycle integration, aggregation runtime, retry
         policies, schema-registry client, observability hooks — ship in
-        the proprietary onde-sdk-java-pro module bundled with commercial
-        Onde licenses. See https://onde.io for details.
+        the proprietary carvetrace-sdk-java-pro module bundled with commercial
+        Carvetrace licenses. See https://carvetrace.com for details.
     </description>
-    <url>https://onde.io</url>
+    <url>https://carvetrace.com</url>
     <inceptionYear>2026</inceptionYear>
 
     <licenses>
@@ -57,15 +57,15 @@
     </developers>
 
     <scm>
-        <connection>scm:git:git://github.com/aryamind-tech/onde-sdk-java.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com:aryamind-tech/onde-sdk-java.git</developerConnection>
-        <url>https://github.com/aryamind-tech/onde-sdk-java/tree/main</url>
+        <connection>scm:git:git://github.com/aryamind-tech/carvetrace-sdk-java.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com:aryamind-tech/carvetrace-sdk-java.git</developerConnection>
+        <url>https://github.com/aryamind-tech/carvetrace-sdk-java/tree/main</url>
         <tag>HEAD</tag>
     </scm>
 
     <issueManagement>
         <system>GitHub</system>
-        <url>https://github.com/aryamind-tech/onde-sdk-java/issues</url>
+        <url>https://github.com/aryamind-tech/carvetrace-sdk-java/issues</url>
     </issueManagement>
 
     <!--
@@ -94,13 +94,13 @@
         <required.java.version>21</required.java.version>
 
         <!-- Runtime + test dependency versions. The core SDK depends only
-             on Apache 2.0 onde-protocol for the canonical event types
+             on Apache 2.0 carvetrace-protocol for the canonical event types
              (CarveEvent, EventHash, HashComputer, CarveEventCodec, etc.).
              BUSL store-server, Caffeine, and RocksDB previously declared
              here moved out with the producer / aggregation runtime to
-             onde-sdk-java-pro per prompt 07.06. -->
-        <onde-protocol.version>0.1.0-SNAPSHOT</onde-protocol.version>
-        <onde-verify.version>0.1.0-SNAPSHOT</onde-verify.version>
+             carvetrace-sdk-java-pro per prompt 07.06. -->
+        <carvetrace-protocol.version>0.1.0-SNAPSHOT</carvetrace-protocol.version>
+        <carvetrace-verify.version>0.1.0-SNAPSHOT</carvetrace-verify.version>
         <junit.version>5.11.3</junit.version>
         <assertj.version>3.26.3</assertj.version>
 
@@ -127,8 +127,8 @@
     -->
     <repositories>
         <repository>
-            <id>github-onde-protocol</id>
-            <url>https://maven.pkg.github.com/aryamind-tech/onde-protocol</url>
+            <id>github-carvetrace-protocol</id>
+            <url>https://maven.pkg.github.com/aryamind-tech/carvetrace-protocol</url>
             <snapshots><enabled>true</enabled></snapshots>
             <releases><enabled>true</enabled></releases>
         </repository>
@@ -150,14 +150,14 @@
           EventHash, HashComputer (preimage / chain-hash helpers),
           CarveEventCodec (canonical preimage serialiser), HybridLogicalClock
           (HLC reader), KeyFingerprint, and CompoundEventCodec — the
-          primitives a Maven Central consumer of onde-sdk-java-core uses
-          to build a valid Onde event before signing it with their own
+          primitives a Maven Central consumer of carvetrace-sdk-java-core uses
+          to build a valid Carvetrace event before signing it with their own
           ECDSA-P256 key.
         -->
         <dependency>
             <groupId>ma.aryamind.carvetrace</groupId>
             <artifactId>carvetrace-protocol</artifactId>
-            <version>${onde-protocol.version}</version>
+            <version>${carvetrace-protocol.version}</version>
         </dependency>
 
         <dependency>
@@ -285,7 +285,7 @@
                         </dependency>
                     </dependencies>
                     <configuration>
-                        <configLocation>${maven.multiModuleProjectDirectory}/onde-checkstyle.xml</configLocation>
+                        <configLocation>${maven.multiModuleProjectDirectory}/carvetrace-checkstyle.xml</configLocation>
                         <consoleOutput>true</consoleOutput>
                         <failOnViolation>true</failOnViolation>
                         <includeTestSourceDirectory>true</includeTestSourceDirectory>

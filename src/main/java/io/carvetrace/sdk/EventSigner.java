@@ -27,7 +27,7 @@ import java.util.Objects;
  * DER-encoded per RFC 5480 / RFC 3279, ready to be stored on {@code
  * io.carvetrace.protocol.event.CarveEvent#producerSignature()}.
  *
- * <p>This is the reference signing primitive for the open Onde SDK. Third parties implementing the
+ * <p>This is the reference signing primitive for the open Carvetrace SDK. Third parties implementing the
  * protocol in other languages should produce signatures byte-compatible with the output of this
  * class — i.e. DER-encoded ECDSA over the canonical preimage produced by {@code
  * io.carvetrace.protocol.chain.HashComputer#preimage}.
@@ -36,7 +36,7 @@ import java.util.Objects;
  * sufficient for SHA256withECDSA over the P-256 curve. Callers requiring a specific provider can
  * construct the {@link Signature} themselves using {@link #algorithm()} as the algorithm name;
  * advanced production-grade variants (batching, retry-aware, hardware-key-backed, identity
- * rotation) live in the proprietary {@code onde-sdk-java-pro} module.
+ * rotation) live in the proprietary {@code carvetrace-sdk-java-pro} module.
  *
  * <h2>Multi-party signing (D49)</h2>
  *
