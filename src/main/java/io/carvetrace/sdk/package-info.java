@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 /**
- * Carvetrace SDK for Java — Apache 2.0 core. Hosts the public developer contract: declarative annotations
- * (T33) and the read-side {@link io.carvetrace.sdk.compound.CompoundEvent CompoundEvent} decode for
- * T22 atomic multi-output events.
+ * Carvetrace SDK for Java — Apache 2.0 core. Hosts the public developer contract: declarative
+ * annotations (T33) and the read-side {@link io.carvetrace.sdk.compound.CompoundEvent
+ * CompoundEvent} decode for T22 atomic multi-output events.
  *
  * <p>Primitives for creating, signing, serialising, and verifying events live in the sibling Apache
- * 2.0 modules {@code io.carvetrace:carvetrace-protocol} (transitive dependency of this artifact) and
- * {@code io.carvetrace:carvetrace-verify}. Production-grade producer / consumer / aggregation runtime
- * ships in the proprietary {@code io.carvetrace:carvetrace-sdk-java-pro} module.
+ * 2.0 modules {@code io.carvetrace:carvetrace-protocol} (transitive dependency of this artifact)
+ * and {@code io.carvetrace:carvetrace-verify}. Production-grade producer / consumer / aggregation
+ * runtime ships in the proprietary {@code io.carvetrace:carvetrace-sdk-java-pro} module.
  */
 package io.carvetrace.sdk;

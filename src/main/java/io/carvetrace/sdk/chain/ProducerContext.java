@@ -32,8 +32,8 @@ import java.util.List;
  * etc.
  *
  * <p>The interface preserves the operational contract of the original {@code
- * io.carvetrace.store.producer.ProducerContext} : single-writer per producerId/shardId, compare-and-swap
- * chain extension, deterministic hash + signature.
+ * io.carvetrace.store.producer.ProducerContext} : single-writer per producerId/shardId,
+ * compare-and-swap chain extension, deterministic hash + signature.
  *
  * <p>This interface is the integration boundary that lets {@code EventProducer} (the fluent SDK
  * API) work against any backing store implementation.

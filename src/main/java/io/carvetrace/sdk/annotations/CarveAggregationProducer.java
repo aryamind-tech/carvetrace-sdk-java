@@ -21,8 +21,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a method as an Carvetrace Aggregation Producer (T11/T12). The framework reads from each {@link
- * #inputs}, joins on {@link #correlationKey}, and writes the user method's result to {@link
+ * Marks a method as an Carvetrace Aggregation Producer (T11/T12). The framework reads from each
+ * {@link #inputs}, joins on {@link #correlationKey}, and writes the user method's result to {@link
  * #output} once every input for a window has arrived. The framework auto-derives the output's
  * idempotency token from the input hashes and auto-populates {@code intendedAfter} with those same
  * hashes — the developer never sees either.

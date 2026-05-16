@@ -24,9 +24,9 @@ import java.lang.annotation.Target;
  * Marks a method as an Carvetrace event consumer (T33 / D44.7).
  *
  * <p>The annotated method receives events from the named log in the configured ordering mode. The
- * dispatch runtime — which actually interprets these elements — lives in {@code carvetrace-sdk-java-pro}
- * (proprietary). The annotation surface is Apache 2.0 so consumers can declare their preferences
- * without taking a proprietary dependency.
+ * dispatch runtime — which actually interprets these elements — lives in {@code
+ * carvetrace-sdk-java-pro} (proprietary). The annotation surface is Apache 2.0 so consumers can
+ * declare their preferences without taking a proprietary dependency.
  *
  * <h2>Example</h2>
  *

@@ -29,9 +29,9 @@ import java.util.Optional;
  *   <li>{@code StoreBackedChainHeadStore} (in {@code carvetrace-store/store-server}) — adapts the
  *       existing {@code CasStore.getHead} / {@code compareAndSwap} on the {@code cf_heads} column
  *       family. Used when the producer is connected to Carvetrace Store.
- *   <li>{@code EmbeddedChainHeadStore} (in {@code carvetrace-sdk-java-pro}) — backed by a standalone
- *       embedded RocksDB instance the SDK manages itself. Used in SDK-only deployments where no
- *       Carvetrace Store is available.
+ *   <li>{@code EmbeddedChainHeadStore} (in {@code carvetrace-sdk-java-pro}) — backed by a
+ *       standalone embedded RocksDB instance the SDK manages itself. Used in SDK-only deployments
+ *       where no Carvetrace Store is available.
  * </ul>
  *
  * <h2>Threading</h2>

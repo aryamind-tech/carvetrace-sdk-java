@@ -25,8 +25,8 @@ import java.util.Optional;
  * <h2>Two implementations ship in v0.1.0 (D47.3)</h2>
  *
  * <ul>
- *   <li>{@code StoreBackedConsumerCheckpointer} (in {@code carvetrace-store/store-server}) — backed by a
- *       new {@code cf_consumer_state} column family on a CasStore instance.
+ *   <li>{@code StoreBackedConsumerCheckpointer} (in {@code carvetrace-store/store-server}) — backed
+ *       by a new {@code cf_consumer_state} column family on a CasStore instance.
  *   <li>{@code EmbeddedConsumerCheckpointer} (in {@code carvetrace-sdk-java-pro}) — RocksDB-backed,
  *       sharing the same embedded DB as {@code EmbeddedChainHeadStore}.
  * </ul>

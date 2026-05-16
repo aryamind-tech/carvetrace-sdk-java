@@ -40,10 +40,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * the JNI boundary. The returned {@link Result#publicKey()} is a JCA {@link PublicKey} suitable for
  * {@code KeyFingerprint.fingerprint(...)} computation by the caller.
  *
- * <p>Used by {@code carvetrace key gen --pkcs11} (in the proprietary {@code carvetrace-cli}). Importing a key
- * generated outside the HSM defeats the point of HSM custody — there would be a window when the
- * private scalar is on disk in plaintext — so this class deliberately offers only on-HSM
- * generation.
+ * <p>Used by {@code carvetrace key gen --pkcs11} (in the proprietary {@code carvetrace-cli}).
+ * Importing a key generated outside the HSM defeats the point of HSM custody — there would be a
+ * window when the private scalar is on disk in plaintext — so this class deliberately offers only
+ * on-HSM generation.
  *
  * <h2>Thread-safety</h2>
  *
@@ -60,8 +60,8 @@ public final class Pkcs11KeyGenerator {
 
     /**
      * Generate a fresh ECDSA P-256 keypair on the token at {@code (libraryPath, slotId)} under
-     * {@code keyAlias}. Fails if the alias is already present (callers must {@code carvetrace key delete
-     * --pkcs11} first if they want to overwrite).
+     * {@code keyAlias}. Fails if the alias is already present (callers must {@code carvetrace key
+     * delete --pkcs11} first if they want to overwrite).
      *
      * @param libraryPath absolute path to the vendor PKCS#11 library
      * @param slotId numeric slot id within the library

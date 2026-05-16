@@ -33,8 +33,8 @@ package io.carvetrace.sdk.annotations;
  * </ul>
  *
  * <p>The dispatch runtime that interprets these modes lives in {@code carvetrace-sdk-java-pro}
- * (proprietary); the enum itself ships with the annotation in {@code carvetrace-sdk-java-core} (Apache
- * 2.0) so any consumer can declare an ordering preference.
+ * (proprietary); the enum itself ships with the annotation in {@code carvetrace-sdk-java-core}
+ * (Apache 2.0) so any consumer can declare an ordering preference.
  */
 public enum Ordering {
     /** Default — events delivered in chain order; no buffering. */

@@ -27,9 +27,9 @@ import java.util.List;
  * <p>Implementations include:
  *
  * <ul>
- *   <li>{@code carvetrace-sdk-adapter-rocksdb} — writes into the standard Carvetrace column families ({@code
- *       cf_heads}, {@code cf_segments}, etc.) and the F-STORE-QUERY-1 indices ({@code
- *       cf_type_time}, {@code cf_seq}, {@code cf_schema}).
+ *   <li>{@code carvetrace-sdk-adapter-rocksdb} — writes into the standard Carvetrace column
+ *       families ({@code cf_heads}, {@code cf_segments}, etc.) and the F-STORE-QUERY-1 indices
+ *       ({@code cf_type_time}, {@code cf_seq}, {@code cf_schema}).
  *   <li>{@code carvetrace-sdk-adapter-file} — writes into a flat directory of one-event-per-file or
  *       builds a rolling archive set the CarvePackager reads.
  *   <li>{@code carvetrace-sdk-adapter-kafka} — republishes signed events to a downstream topic for

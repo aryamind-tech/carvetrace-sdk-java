@@ -27,9 +27,9 @@ import java.util.Objects;
  * DER-encoded per RFC 5480 / RFC 3279, ready to be stored on {@code
  * io.carvetrace.protocol.event.CarveEvent#producerSignature()}.
  *
- * <p>This is the reference signing primitive for the open Carvetrace SDK. Third parties implementing the
- * protocol in other languages should produce signatures byte-compatible with the output of this
- * class — i.e. DER-encoded ECDSA over the canonical preimage produced by {@code
+ * <p>This is the reference signing primitive for the open Carvetrace SDK. Third parties
+ * implementing the protocol in other languages should produce signatures byte-compatible with the
+ * output of this class — i.e. DER-encoded ECDSA over the canonical preimage produced by {@code
  * io.carvetrace.protocol.chain.HashComputer#preimage}.
  *
  * <p>The signer uses the default JCA provider (typically SunEC on the standard JDK), which is

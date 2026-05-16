@@ -29,8 +29,8 @@ import java.util.Iterator;
  *
  * <ul>
  *   <li><b>Live mode</b> — long-running, blocking-pull pattern. {@link #poll(java.time.Duration)}
- *       returns batches of new records as they arrive; the orchestrator (typically CarvetraceBridge)
- *       loops indefinitely. Used by {@code carvetrace-sdk-adapter-kafka}.
+ *       returns batches of new records as they arrive; the orchestrator (typically
+ *       CarvetraceBridge) loops indefinitely. Used by {@code carvetrace-sdk-adapter-kafka}.
  *   <li><b>Batch mode</b> — one-shot enumeration. {@link #iterator()} yields all records from a
  *       fixed snapshot until exhaustion. Used by {@code carvetrace-sdk-adapter-jdbc} and {@code
  *       carvetrace-sdk-adapter-file} for CarveMigrator.
