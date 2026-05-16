@@ -47,7 +47,7 @@ import org.junit.jupiter.api.io.TempDir;
  *   brew install softhsm              # macOS
  * </pre>
  *
- * Then re-run the build. Production CI images for {@code carvetrace-sdk-java} install SoftHSM2 so
+ * Then re-run the build. Production CI images for {@code carvetrace-sdk-java-core} install SoftHSM2 so
  * this test runs in CI even though it skips on stock developer laptops.
  */
 @EnabledIfSoftHsmAvailable

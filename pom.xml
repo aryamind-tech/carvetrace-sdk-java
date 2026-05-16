@@ -57,15 +57,15 @@
     </developers>
 
     <scm>
-        <connection>scm:git:git://github.com/aryamind-tech/carvetrace-sdk-java.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com:aryamind-tech/carvetrace-sdk-java.git</developerConnection>
-        <url>https://github.com/aryamind-tech/carvetrace-sdk-java/tree/main</url>
+        <connection>scm:git:git://github.com/aryamind-tech/carvetrace-sdk-java-core.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com:aryamind-tech/carvetrace-sdk-java-core.git</developerConnection>
+        <url>https://github.com/aryamind-tech/carvetrace-sdk-java-core/tree/main</url>
         <tag>HEAD</tag>
     </scm>
 
     <issueManagement>
         <system>GitHub</system>
-        <url>https://github.com/aryamind-tech/carvetrace-sdk-java/issues</url>
+        <url>https://github.com/aryamind-tech/carvetrace-sdk-java-core/issues</url>
     </issueManagement>
 
     <!--

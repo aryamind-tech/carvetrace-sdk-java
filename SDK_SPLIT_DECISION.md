@@ -1,6 +1,6 @@
 # SDK_SPLIT_DECISION
 
-Authoritative record of the **carvetrace-sdk-java → carvetrace-sdk-java-core / carvetrace-sdk-java-pro** split.
+Authoritative record of the **carvetrace-sdk-java-core → carvetrace-sdk-java-core / carvetrace-sdk-java-pro** split.
 Produced for prompt **07.06**. The locked strategy is described in the prompt itself; this
 document captures the per-symbol decisions and the rationale used to apply that strategy to the
 existing source tree.
@@ -126,7 +126,7 @@ Resulting per-repo test counts:
 ## Out of scope (per the prompt)
 
 - **carvetrace-adapters** has three poms (`adapters-s3-sink`, `adapters-postgres-cdc`, parent) that
-  declare a dependency on `<artifactId>carvetrace-sdk-java</artifactId>`. After this split the artifact
+  declare a dependency on `<artifactId>carvetrace-sdk-java-core</artifactId>`. After this split the artifact
   no longer exists under that name — adapter builds will break. Per the prompt's explicit
   Out-of-scope clause ("Updating downstream consumers of the SDK ... handled in next prompts as
   needed"), **fix-up of `carvetrace-adapters` is deferred**. The `carvetrace-adapters` module is post-v1

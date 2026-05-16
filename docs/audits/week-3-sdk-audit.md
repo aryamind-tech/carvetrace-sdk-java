@@ -1,4 +1,4 @@
-# Week 3 SDK Audit — `carvetrace-sdk-java`
+# Week 3 SDK Audit — `carvetrace-sdk-java-core`
 
 **Audit date:** 2026-05-01
 **Audited revision:** working tree (post prompts 03.01 → 03.05)
