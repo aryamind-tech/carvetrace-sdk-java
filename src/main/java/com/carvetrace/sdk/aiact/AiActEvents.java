@@ -5,6 +5,7 @@
 package com.carvetrace.sdk.aiact;
 
 import com.carvetrace.protocol.ai.proto.BiasMonitoringEvent;
+import com.carvetrace.protocol.ai.proto.BiometricMatchEvent;
 import com.carvetrace.protocol.ai.proto.DatasetReferenceEvent;
 import com.carvetrace.protocol.event.CarveEvent;
 import com.carvetrace.protocol.event.EventHash;
@@ -17,7 +18,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * CARVETRACE.AI_ACT.PRIMITIVES — convenience helpers for writing the 3 AI Act lifecycle event types
+ * CARVETRACE.AI_ACT.PRIMITIVES — convenience helpers for writing the AI Act lifecycle event types
  * to a {@link ProducerContext} without making the caller manually pick the right {@code schemaHash}
  * from {@link LifecycleSchemaHashes} or encode the proto to bytes.
  *
@@ -51,6 +52,9 @@ public final class AiActEvents {
 
     /** Event-type label for BiasMonitoringEvent. */
     public static final String EVENT_TYPE_BIAS_MONITORING = "ai.bias.monitoring";
+
+    /** Event-type label for BiometricMatchEvent (CARVETRACE.ARTICLE_12_2C_12_4.BIOMETRIC_MATCH). */
+    public static final String EVENT_TYPE_BIOMETRIC_MATCH = "ai.biometric.match";
 
     private AiActEvents() {}
 
@@ -104,6 +108,32 @@ public final class AiActEvents {
                 event.toByteArray(),
                 EVENT_TYPE_BIAS_MONITORING,
                 LifecycleSchemaHashes.BIAS_MONITORING,
+                intendedAfter);
+    }
+
+    /**
+     * Write a {@link BiometricMatchEvent} to the chain. Use at each biometric match operation
+     * against a reference database.
+     *
+     * <p>Privacy-by-design : the proto carries only template <em>hashes</em>, never raw biometric
+     * data. See {@link com.carvetrace.protocol.ai.proto.BiometricMatchEvent#getInputTemplateHash()}
+     * and the verify-side {@code Article124Audit} for enforcement.
+     *
+     * <p>{@code intendedAfter} causal links to the matching {@link
+     * com.carvetrace.protocol.evidence_ai.proto.ModelRegistrationEvent} are the caller's
+     * responsibility — typically empty list, but operators with the registration event's chain hash
+     * MAY pass it for explicit lineage.
+     */
+    public static WriteResult writeBiometricMatch(
+            ProducerContext ctx, BiometricMatchEvent event, List<EventHash> intendedAfter)
+            throws IOException {
+        Objects.requireNonNull(ctx, "ctx");
+        Objects.requireNonNull(event, "event");
+        Objects.requireNonNull(intendedAfter, "intendedAfter");
+        return ctx.writeEvent(
+                event.toByteArray(),
+                EVENT_TYPE_BIOMETRIC_MATCH,
+                LifecycleSchemaHashes.BIOMETRIC_MATCH,
                 intendedAfter);
     }
 }
