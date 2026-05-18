@@ -7,7 +7,7 @@
 
     <groupId>com.carvetrace</groupId>
     <artifactId>carvetrace-sdk-java-core</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.3.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <name>Carvetrace SDK for Java — Core</name>
@@ -99,8 +99,8 @@
              BUSL store-server, Caffeine, and RocksDB previously declared
              here moved out with the producer / aggregation runtime to
              carvetrace-sdk-java-pro per prompt 07.06. -->
-        <carvetrace-protocol.version>0.1.0-SNAPSHOT</carvetrace-protocol.version>
-        <carvetrace-verify.version>0.1.0-SNAPSHOT</carvetrace-verify.version>
+        <carvetrace-protocol.version>0.3.0-SNAPSHOT</carvetrace-protocol.version>
+        <carvetrace-verify.version>0.3.0-SNAPSHOT</carvetrace-verify.version>
         <junit.version>5.11.3</junit.version>
         <assertj.version>3.26.3</assertj.version>
 
