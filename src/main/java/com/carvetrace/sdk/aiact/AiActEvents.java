@@ -117,7 +117,7 @@ public final class AiActEvents {
      *
      * <p>Privacy-by-design : the proto carries only template <em>hashes</em>, never raw biometric
      * data. See {@link com.carvetrace.protocol.ai.proto.BiometricMatchEvent#getInputTemplateHash()}
-     * and the verify-side {@code Article124Audit} for enforcement.
+     * and the verify-side {@code BiometricMatchAudit} for enforcement.
      *
      * <p>{@code intendedAfter} causal links to the matching {@link
      * com.carvetrace.protocol.evidence_ai.proto.ModelRegistrationEvent} are the caller's
