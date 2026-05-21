@@ -55,6 +55,20 @@ public interface ProducerContext extends Closeable {
     EventHash currentHead();
 
     /**
+     * Current producer sequence number — the seq of the last appended event, or {@code -1} for an
+     * empty chain. Used by service-mode wiring (TSA scheduler's {@code chainSeqSupplier}) so the
+     * scheduler can stamp anchors with a correct {@code covers_chain_seq_to} value.
+     *
+     * <p>Default implementation returns {@code -1L} — adapter implementations override to read from
+     * their backing chain-head store. Returning -1 leaves the auto-config's default chain seq
+     * supplier behaviour intact (anchors stamped with chain_seq=-1 visible as "chain not yet
+     * initialized").
+     */
+    default long currentSeq() {
+        return -1L;
+    }
+
+    /**
      * Sign and chain a new event with the given payload. Returns the produced {@link CarveEvent}
      * after it has been durably persisted to the backing store. Single-writer contract : concurrent
      * calls from the same instance are serialised internally.
