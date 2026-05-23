@@ -59,8 +59,7 @@ public interface PayloadDecoder {
     /**
      * Identifier of the proto type this decoder handles, for compound sub-event dispatch. The
      * convention matches {@link com.carvetrace.sdk.aiact.AiActEvents}' {@code EVENT_TYPE_*}
-     * constants (lowercase dot-separated, e.g. {@code "ai.inference"}, {@code
-     * "ai.human_oversight"}).
+     * constants (lowercase dot-separated, e.g. {@code "ai.inference"}, {@code "ai.oversight"}).
      */
     String eventTypeLabel();
 

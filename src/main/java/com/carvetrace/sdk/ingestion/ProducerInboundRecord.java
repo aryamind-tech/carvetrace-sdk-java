@@ -34,7 +34,7 @@ import java.util.Objects;
  * @param payload the filled proto bytes the client constructed at its decision point ; never {@code
  *     null}. Byte-identical to what gets signed.
  * @param eventType opaque domain label for the F-STORE-QUERY-1 type index ({@code "ai.inference"},
- *     {@code "human.oversight"}, …) ; may be empty but never {@code null}.
+ *     {@code "ai.oversight"}, …) ; may be empty but never {@code null}.
  * @param schemaHash 32-byte SHA-256 of the proto descriptor — bound into the canonical preimage.
  *     MUST match {@code LifecycleSchemaHashes.<EventName>} byte-for-byte at the engine, otherwise
  *     verifiers reject the event as schema-orphan. Never {@code null}.

@@ -127,7 +127,7 @@ class HumanOversightEventDecoderTest {
 
     @Test
     void event_type_label_and_schema_hash_match_registry_contract() {
-        assertThat(decoder.eventTypeLabel()).isEqualTo("ai.human_oversight");
+        assertThat(decoder.eventTypeLabel()).isEqualTo("ai.oversight");
         assertThat(decoder.schemaHash()).isEqualTo(LifecycleSchemaHashes.HUMAN_OVERSIGHT);
     }
 

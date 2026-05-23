@@ -51,7 +51,7 @@ class PayloadDecoderRegistryTest {
         PayloadDecoderRegistry r = PayloadDecoderRegistry.withDefaults();
         assertThat(r.forEventType("ai.inference"))
                 .containsInstanceOf(AiInferenceEventDecoder.class);
-        assertThat(r.forEventType("ai.human_oversight"))
+        assertThat(r.forEventType("ai.oversight"))
                 .containsInstanceOf(HumanOversightEventDecoder.class);
         assertThat(r.forEventType("compound")).containsInstanceOf(CompoundPayloadDecoder.class);
         assertThat(r.forEventType("nonexistent.event.type")).isEmpty();

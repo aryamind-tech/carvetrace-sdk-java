@@ -33,7 +33,7 @@ public final class HumanOversightEventDecoder implements PayloadDecoder {
 
     private static final Logger LOG = Logger.getLogger(HumanOversightEventDecoder.class.getName());
 
-    public static final String EVENT_TYPE = "ai.human_oversight";
+    public static final String EVENT_TYPE = "ai.oversight";
 
     static final String REVIEWER_CATEGORY = "reviewer";
 

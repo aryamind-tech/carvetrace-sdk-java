@@ -53,7 +53,7 @@ class CompoundPayloadDecoderTest {
                                         .build())
                         .addSubEvents(
                                 SubEvent.newBuilder()
-                                        .setEventType("ai.human_oversight")
+                                        .setEventType("ai.oversight")
                                         .setPayload(ByteString.copyFrom(hov.toByteArray()))
                                         .setSubHash(ByteString.copyFrom(new byte[32]))
                                         .build())
@@ -76,7 +76,7 @@ class CompoundPayloadDecoderTest {
         assertThat(records).hasSize(3);
         assertThat(records.get(0).decision().label()).isEqualTo("ai.inference");
         assertThat(records.get(0).decision().selectedOption()).isEqualTo("APPROVED");
-        assertThat(records.get(1).decision().label()).isEqualTo("ai.human_oversight");
+        assertThat(records.get(1).decision().label()).isEqualTo("ai.oversight");
         assertThat(records.get(1).oversight()).isPresent();
         assertThat(records.get(2).decision().selectedOption()).isEqualTo("REJECTED");
     }
