@@ -36,7 +36,7 @@ import java.util.Objects;
  * sufficient for SHA256withECDSA over the P-256 curve. Callers requiring a specific provider can
  * construct the {@link Signature} themselves using {@link #algorithm()} as the algorithm name;
  * advanced production-grade variants (batching, retry-aware, hardware-key-backed, identity
- * rotation) live in the proprietary {@code carvetrace-sdk-java-pro} module.
+ * rotation) live in the proprietary {@code carvetrace-sdk-java} module.
  *
  * <h2>Multi-party signing (D49)</h2>
  *

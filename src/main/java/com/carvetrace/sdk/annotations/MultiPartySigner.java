@@ -26,10 +26,10 @@ import java.lang.annotation.Target;
  * {@code MultiPartySignerRegistry} under {@link #alias()}.
  *
  * <p>The annotation is consumed by the Spring auto-config in {@code
- * carvetrace-sdk-java-pro-spring-boot-starter}: every bean annotated with {@code @MultiPartySigner}
- * is registered under its declared alias. The aliases declared by an
- * {@code @CarveProducer.coSigners} or {@code @CarveProducer.thresholdSigners} array MUST match
- * these registered aliases; missing matches fail fast at startup with a descriptive error.
+ * carvetrace-sdk-java-spring-boot-starter}: every bean annotated with {@code @MultiPartySigner} is
+ * registered under its declared alias. The aliases declared by an {@code @CarveProducer.coSigners}
+ * or {@code @CarveProducer.thresholdSigners} array MUST match these registered aliases; missing
+ * matches fail fast at startup with a descriptive error.
  *
  * <p>F-STORE-QUERY-ERGONOMICS item 15. Lives in the Apache 2.0 core module alongside
  * {@code @CarveProducer} and {@code @CarveConsumer} so the annotation surface a developer reads

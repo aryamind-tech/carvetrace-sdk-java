@@ -30,7 +30,7 @@ final class MetaInfLicenseTest {
         assertThat(url).as("META-INF/LICENSE.txt must be present in the jar").isNotNull();
         try (InputStream in = url.openStream()) {
             String content = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            assertThat(content).contains("Apache License");
+            assertThat(content).contains("ARYAMIND COMMERCIAL SOFTWARE LICENSE");
         }
     }
 

@@ -1,6 +1,17 @@
-Carvetrace — Cryptographically verifiable event data
+Carvetrace SDK for Java
 Copyright 2026 Aryamind SARL
 
 This product includes software developed by Aryamind SARL.
-Licensed under the Apache License, Version 2.0 — see LICENSE file at the
-repository root.
+Distributed under proprietary commercial license — see LICENSE.txt at
+the repository root.
+
+Includes third-party components under their own licenses (see each
+dependency's own LICENSE file for full attribution):
+
+  - RocksDB (Apache License 2.0)
+  - Google Protocol Buffers (BSD-3-Clause)
+  - Caffeine (Apache License 2.0)
+  - Resilience4j (Apache License 2.0)
+  - SLF4J (MIT License)
+  - Micrometer (Apache License 2.0)
+  - AWS SDK for Java (Apache License 2.0)

@@ -1,4 +1,4 @@
-# Maven Central release pipeline for carvetrace-sdk-java-core.
+# Maven Central release pipeline for carvetrace-sdk-java.
 #
 # Triggers ONLY on push of a tag matching v* (e.g. v0.1.0-RC1, v0.1.0).
 # Dormant until the first tag is pushed — gated on Stage C validation.
@@ -13,8 +13,8 @@
 # Promotion to Maven Central is a manual Publish click in the Central
 # Portal UI (autoPublish=false in pom.xml release profile).
 #
-# Note: this repo's published artifactId is `carvetrace-sdk-java-core` (the
-# Apache 2.0 core SDK). The proprietary `carvetrace-sdk-java-pro` lives in a
+# Note: this repo's published artifactId is `carvetrace-sdk-java` (the
+# Apache 2.0 core SDK). The proprietary `carvetrace-sdk-java` lives in a
 # separate private repo and MUST NOT be released to Maven Central.
 #
 # Required GitHub Secrets (configured by Othman, see MANUAL_ACTIONS §6):

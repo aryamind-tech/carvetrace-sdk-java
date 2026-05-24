@@ -2,7 +2,7 @@ name: snapshot-publish
 
 # Publishes 0.1.0-SNAPSHOT artifacts to GitHub Packages on every push to
 # main. Downstream repos consume via their <repositories> entry pointing at
-# https://maven.pkg.github.com/aryamind-tech/carvetrace-sdk-java-core.
+# https://maven.pkg.github.com/aryamind-tech/carvetrace-sdk-java.
 #
 # Auth: GITHUB_TOKEN (auto-provisioned, packages:write).
 
@@ -43,5 +43,5 @@ jobs:
           GITHUB_TOKEN_READ: ${{ secrets.CARVETRACE_PACKAGES_PAT }}
         run: |
           mvn -B -ntp -s settings.xml -DskipTests \
-            -DaltSnapshotDeploymentRepository=github-packages::https://maven.pkg.github.com/aryamind-tech/carvetrace-sdk-java-core \
+            -DaltSnapshotDeploymentRepository=github-packages::https://maven.pkg.github.com/aryamind-tech/carvetrace-sdk-java \
             deploy

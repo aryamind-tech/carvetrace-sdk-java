@@ -1,4 +1,15 @@
-# SDK_SPLIT_DECISION
+# SDK_SPLIT_DECISION — OBSOLETE (2026-05-24)
+
+> **OBSOLETE.** This document describes the 07.06 split of the pre-merge SDK
+> into `carvetrace-sdk-java-core` (Apache 2.0) and `carvetrace-sdk-java-pro`
+> (proprietary). On **2026-05-24** the two were merged back into a single
+> proprietary `carvetrace-sdk-java` jar. See `carvetrace/LICENSING.md` for
+> the current license matrix.
+>
+> Preserved here for git-archaeology only. Decisions about which symbols
+> belong to which artifact are no longer load-bearing.
+
+---
 
 Authoritative record of the **carvetrace-sdk-java-core → carvetrace-sdk-java-core / carvetrace-sdk-java-pro** split.
 Produced for prompt **07.06**. The locked strategy is described in the prompt itself; this

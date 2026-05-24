@@ -21,6 +21,6 @@
  * <p>Primitives for creating, signing, serialising, and verifying events live in the sibling Apache
  * 2.0 modules {@code com.carvetrace:carvetrace-protocol} (transitive dependency of this artifact)
  * and {@code com.carvetrace:carvetrace-verify}. Production-grade producer / consumer / aggregation
- * runtime ships in the proprietary {@code com.carvetrace:carvetrace-sdk-java-pro} module.
+ * runtime ships in the proprietary {@code com.carvetrace:carvetrace-sdk-java} module.
  */
 package com.carvetrace.sdk;

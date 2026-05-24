@@ -31,7 +31,7 @@ import com.carvetrace.protocol.event.CarveEvent;
  *       by the existing RocksDB {@code cf_dedup} column family on a CasStore instance. Used when
  *       the producer is connected to Carvetrace Store. Atomicity comes from RocksDB {@code
  *       OptimisticTransactionDB} primitives.
- *   <li>{@code EmbeddedDeduplicationIndex} (in {@code carvetrace-sdk-java-pro}) — backed by a
+ *   <li>{@code EmbeddedDeduplicationIndex} (in {@code carvetrace-sdk-java}) — backed by a
  *       standalone embedded RocksDB instance the SDK manages itself. Used in SDK-only deployments
  *       where no Carvetrace Store is available.
  * </ul>
@@ -49,10 +49,10 @@ import com.carvetrace.protocol.event.CarveEvent;
  *
  * <h2>Module placement</h2>
  *
- * <p>The interface lives in {@code carvetrace-sdk-java-core} (Apache 2.0) so both proprietary
+ * <p>The interface lives in {@code carvetrace-sdk-java} (Apache 2.0) so both proprietary
  * implementations — and {@code ProducerContext} in {@code carvetrace-store} — can reference it
- * without creating a circular dependency between {@code carvetrace-sdk-java-pro} and {@code
- * carvetrace-store}. D44.4 lists the interface under {@code carvetrace-sdk-java-pro}; the move to
+ * without creating a circular dependency between {@code carvetrace-sdk-java} and {@code
+ * carvetrace-store}. D44.4 lists the interface under {@code carvetrace-sdk-java}; the move to
  * {@code -core} is a cycle-break implementation detail with no semantic change to the contract.
  */
 public interface DeduplicationIndex {

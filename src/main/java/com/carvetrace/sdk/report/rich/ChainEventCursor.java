@@ -19,7 +19,7 @@ import java.util.Iterator;
  *
  * <p>Name rationale : not {@code EventIterator} (collides with {@link Iterator} semantics ; would
  * suggest random-access) and not {@code EventSource} (already taken by the live-mode SPI in {@code
- * carvetrace-sdk-java-core} for producing UNSIGNED events). {@code ChainEventCursor} communicates :
+ * carvetrace-sdk-java} for producing UNSIGNED events). {@code ChainEventCursor} communicates :
  * "ordered positional read over an already-signed chain".
  *
  * <p>Contract :

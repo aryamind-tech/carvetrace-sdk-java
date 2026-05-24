@@ -6,38 +6,43 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.carvetrace</groupId>
-    <artifactId>carvetrace-sdk-java-core</artifactId>
+    <artifactId>carvetrace-sdk-java</artifactId>
     <version>0.3.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
-    <name>Carvetrace SDK for Java — Core</name>
+    <name>Carvetrace SDK for Java</name>
     <description>
-        Apache 2.0 core SDK for the Carvetrace verifiable event system. Ships the
-        minimal public surface a Java application needs to compile against
-        Carvetrace's developer contract: the @CarveProducer / @CarveConsumer /
-        @CarveAggregationProducer annotations (T33) and the read-side
-        CompoundEvent / SubEvent types for T22 atomic multi-output events.
+        Commercial Carvetrace SDK for Java. Ships the producer surface
+        (@CarveProducer / @CarveConsumer / @CarveAggregationProducer /
+        @CarveOversight / @MultiPartySigner annotations) and the production
+        runtime: fluent EventProducer with batching/backpressure, CarveSession,
+        causal-context propagation across virtual threads, consumer-side
+        reorder buffering, lifecycle integration (suspend/resume/decommission/
+        transfer), aggregation producer runtime with RocksDB-backed partial-
+        state store, Resilience4j retry kit, TSA anchor publishers
+        (file/S3/syslog/webhook), CarvePackager (bundle export), CarveBridge
+        (Kafka), CarveMigrator, CarveRetention, PKCS#11 HSM signing, PII
+        pseudonymization with @PII-aware payload walker, and the T22 compound
+        event read/write codecs.
 
-        Primitives for creating, signing, serialising, and verifying
-        events live in the sibling Apache 2.0 modules carvetrace-protocol
-        (transitive dependency of this artifact) and carvetrace-verify. Users
-        of this artifact get those modules on the classpath for free.
+        Carvetrace event canonicalization (CarveEvent, EventHash, HashComputer,
+        CarveEventCodec, HybridLogicalClock) lives in the sibling Apache 2.0
+        module carvetrace-protocol (transitive dependency). Independent
+        verification lives in the Apache 2.0 carvetrace-verify module. This
+        SDK is the commercial engine that drives Carvetrace producers in
+        production.
 
-        Production-grade extensions — fluent producer with batching and
-        dedup, causal-context propagation, consumer-side reorder
-        buffering, lifecycle integration, aggregation runtime, retry
-        policies, schema-registry client, observability hooks — ship in
-        the proprietary carvetrace-sdk-java-pro module bundled with commercial
-        Carvetrace licenses. See https://carvetrace.com for details.
+        Distributed under proprietary commercial license — see LICENSE.txt.
     </description>
     <url>https://carvetrace.com</url>
     <inceptionYear>2026</inceptionYear>
 
     <licenses>
         <license>
-            <name>Apache License, Version 2.0</name>
-            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
-            <distribution>repo</distribution>
+            <name>Aryamind Proprietary Commercial License</name>
+            <url>https://carvetrace.com/licenses/commercial</url>
+            <distribution>manual</distribution>
+            <comments>Not for redistribution. See LICENSE.txt for full terms.</comments>
         </license>
     </licenses>
 
@@ -57,30 +62,23 @@
     </developers>
 
     <scm>
-        <connection>scm:git:git://github.com/aryamind-tech/carvetrace-sdk-java-core.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com:aryamind-tech/carvetrace-sdk-java-core.git</developerConnection>
-        <url>https://github.com/aryamind-tech/carvetrace-sdk-java-core/tree/main</url>
+        <connection>scm:git:git://github.com/aryamind-tech/carvetrace-sdk-java.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com:aryamind-tech/carvetrace-sdk-java.git</developerConnection>
+        <url>https://github.com/aryamind-tech/carvetrace-sdk-java/tree/main</url>
         <tag>HEAD</tag>
     </scm>
 
     <issueManagement>
         <system>GitHub</system>
-        <url>https://github.com/aryamind-tech/carvetrace-sdk-java-core/issues</url>
+        <url>https://github.com/aryamind-tech/carvetrace-sdk-java/issues</url>
     </issueManagement>
 
     <!--
-        Sonatype Central Portal as of 2025-06-30 (legacy OSSRH sunset).
-        Snapshots go to the Central snapshot repo via `mvn deploy` (id
-        matches a <server> entry in CI settings.xml). Releases are
-        uploaded by central-publishing-maven-plugin (release profile)
-        directly to the Portal API — no <repository> entry needed.
+        Proprietary jar. NOT for Maven Central. No top-level
+        distributionManagement: any `mvn deploy` invocation must
+        target a private repository (e.g. GitHub Packages) wired via
+        an operator-supplied settings.xml + an explicit profile.
     -->
-    <distributionManagement>
-        <snapshotRepository>
-            <id>central</id>
-            <url>https://central.sonatype.com/repository/maven-snapshots/</url>
-        </snapshotRepository>
-    </distributionManagement>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -93,16 +91,18 @@
         <required.maven.version>3.9.0</required.maven.version>
         <required.java.version>21</required.java.version>
 
-        <!-- Runtime + test dependency versions. The core SDK depends only
-             on Apache 2.0 carvetrace-protocol for the canonical event types
-             (CarveEvent, EventHash, HashComputer, CarveEventCodec, etc.).
-             BUSL store-server, Caffeine, and RocksDB previously declared
-             here moved out with the producer / aggregation runtime to
-             carvetrace-sdk-java-pro per prompt 07.06. -->
+        <!-- Runtime + test dependency versions. Post-merge (2026-05-24):
+             this SDK ships both producer surface and production runtime in a
+             single proprietary jar. carvetrace-protocol (Apache 2.0) supplies
+             canonical event types; carvetrace-verify (Apache 2.0) supplies
+             chain/anchor/bundle verification used by integration tests. -->
         <carvetrace-protocol.version>0.3.0-SNAPSHOT</carvetrace-protocol.version>
         <carvetrace-verify.version>0.3.0-SNAPSHOT</carvetrace-verify.version>
+        <caffeine.version>3.1.8</caffeine.version>
+        <resilience4j.version>2.2.0</resilience4j.version>
         <junit.version>5.11.3</junit.version>
         <assertj.version>3.26.3</assertj.version>
+        <mockito.version>5.14.2</mockito.version>
 
         <!-- Plugin versions. -->
         <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
@@ -132,6 +132,12 @@
             <snapshots><enabled>true</enabled></snapshots>
             <releases><enabled>true</enabled></releases>
         </repository>
+        <repository>
+            <id>github-carvetrace-verify</id>
+            <url>https://maven.pkg.github.com/aryamind-tech/carvetrace-verify</url>
+            <snapshots><enabled>true</enabled></snapshots>
+            <releases><enabled>true</enabled></releases>
+        </repository>
     </repositories>
 
     <dependencies>
@@ -150,7 +156,7 @@
           EventHash, HashComputer (preimage / chain-hash helpers),
           CarveEventCodec (canonical preimage serialiser), HybridLogicalClock
           (HLC reader), KeyFingerprint, and CompoundEventCodec — the
-          primitives a Maven Central consumer of carvetrace-sdk-java-core uses
+          primitives a Maven Central consumer of carvetrace-sdk-java uses
           to build a valid Carvetrace event before signing it with their own
           ECDSA-P256 key.
         -->
@@ -158,6 +164,53 @@
             <groupId>com.carvetrace</groupId>
             <artifactId>carvetrace-protocol</artifactId>
             <version>${carvetrace-protocol.version}</version>
+        </dependency>
+
+        <!-- ===== Merged from carvetrace-sdk-java-pro (2026-05-24, Phase 2) ===== -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>2.0.13</version>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-core</artifactId>
+            <version>1.13.0</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+            <version>${caffeine.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-retry</artifactId>
+            <version>${resilience4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-circuitbreaker</artifactId>
+            <version>${resilience4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-timelimiter</artifactId>
+            <version>${resilience4j.version}</version>
+        </dependency>
+        <!-- AWS SDK S3 for S3AnchorPublisher. Optional. -->
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <version>2.25.59</version>
+            <optional>true</optional>
+        </dependency>
+        <!-- carvetrace-verify (Apache 2.0) used by integration tests +
+             a small number of pro-side classes that compose with the verifier. -->
+        <dependency>
+            <groupId>com.carvetrace</groupId>
+            <artifactId>carvetrace-verify</artifactId>
+            <version>${carvetrace-verify.version}</version>
         </dependency>
 
         <dependency>
@@ -170,6 +223,18 @@
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
             <version>${assertj.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>${mockito.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -212,12 +277,20 @@
                         <encoding>${project.build.sourceEncoding}</encoding>
                         <parameters>true</parameters>
                         <showWarnings>true</showWarnings>
+                        <!-- ScopedValue + StructuredTaskScope are Java 21 preview
+                             APIs used by CausalContext (merged from sdk-java-pro). -->
+                        <compilerArgs>
+                            <arg>--enable-preview</arg>
+                        </compilerArgs>
                     </configuration>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${maven-surefire-plugin.version}</version>
+                    <configuration>
+                        <argLine>--enable-preview</argLine>
+                    </configuration>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
