@@ -5,8 +5,9 @@
 package com.carvetrace.sdk.session;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.carvetrace.protocol.ai.proto.AiSessionEvent;
+import com.carvetrace.protocol.ai.proto.EndReason;
 import com.carvetrace.protocol.content.ContentRef;
 import com.carvetrace.protocol.event.CarveEvent;
 import com.carvetrace.protocol.event.EventHash;
@@ -132,7 +133,9 @@ class CarveSessionReplayTest {
         // Replay: verify the session bracket structure
         Iterator<CarveEvent> replay = ctx.events();
         CarveEvent started = replay.next();
-        assertTrue(new String(started.payload()).contains("session_id=batch-A"));
+        AiSessionEvent startEnvelope = AiSessionEvent.parseFrom(started.payload());
+        assertEquals(AiSessionEvent.EventCase.STARTED, startEnvelope.getEventCase());
+        assertEquals("batch-A", startEnvelope.getStarted().getSessionId());
 
         // 3 inferences in the middle, each references session_start
         for (int i = 0; i < 3; i++) {
@@ -145,7 +148,9 @@ class CarveSessionReplayTest {
 
         // Closing event
         CarveEvent ended = replay.next();
-        assertTrue(new String(ended.payload()).contains("reason=NORMAL"));
+        AiSessionEvent endEnvelope = AiSessionEvent.parseFrom(ended.payload());
+        assertEquals(AiSessionEvent.EventCase.ENDED, endEnvelope.getEventCase());
+        assertEquals(EndReason.NORMAL, endEnvelope.getEnded().getReason());
         assertEquals(
                 List.of(sessionStart),
                 ended.intendedAfter(),

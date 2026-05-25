@@ -7,9 +7,15 @@
  */
 package com.carvetrace.sdk.session;
 
+import com.carvetrace.protocol.ai.proto.AiSessionEnded;
+import com.carvetrace.protocol.ai.proto.AiSessionEvent;
+import com.carvetrace.protocol.ai.proto.AiSessionStarted;
+import com.carvetrace.protocol.ai.proto.EndReason;
 import com.carvetrace.protocol.event.EventHash;
+import com.carvetrace.protocol.lifecycle.LifecycleSchemaHashes;
 import com.carvetrace.sdk.pro.causal.CausalContext;
 import com.carvetrace.sdk.pro.producer.EventProducer;
+import com.google.protobuf.ByteString;
 import java.io.Closeable;
 import java.io.IOException;
 import java.time.Duration;
@@ -89,19 +95,24 @@ public final class CarveSession implements Closeable {
         Map<String, String> meta = Map.copyOf(Objects.requireNonNull(metadata, "metadata"));
         Duration t = Objects.requireNonNull(timeout, "timeout");
         long now = System.currentTimeMillis();
-        // Build the session-started payload as a simple key=value newline-delimited blob.
-        // Production wiring would use the protobuf AiSessionStarted message; this string form
-        // is the v0 surface for portability across schema registries.
-        StringBuilder sb = new StringBuilder();
-        sb.append("session_id=").append(sessionId).append('\n');
-        sb.append("started_hlc=").append(now).append('\n');
-        sb.append("expected_end_hlc=").append(now + t.toMillis()).append('\n');
-        for (Map.Entry<String, String> e : meta.entrySet()) {
-            sb.append("meta.").append(e.getKey()).append('=').append(e.getValue()).append('\n');
-        }
-        byte[] payload = sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        // Build the session-started payload as the canonical AiSessionEvent proto envelope
+        // wrapping an AiSessionStarted (matches the cli session-start command's wire shape so
+        // SDK and CLI emissions are byte-shape-compatible). Pin schema_hash to AI_SESSION_EVENT
+        // so the dashboard / report classifiers recognize the event without proto auto-detect.
+        AiSessionStarted.Builder started =
+                AiSessionStarted.newBuilder()
+                        .setSessionId(sessionId)
+                        .setStartedHlc(now)
+                        .setExpectedEndHlc(now + t.toMillis())
+                        .putAllMetadata(meta);
+        AiSessionEvent envelope = AiSessionEvent.newBuilder().setStarted(started).build();
         EventHash startedHash =
-                producer.write().payload(payload).eventType(SCHEMA_TAG_STARTED).send().hash();
+                producer.write()
+                        .payload(envelope.toByteArray())
+                        .eventType(SCHEMA_TAG_STARTED)
+                        .schemaHash(LifecycleSchemaHashes.AI_SESSION_EVENT)
+                        .send()
+                        .hash();
         return new CarveSession(producer, sessionId, meta, t, now, startedHash);
     }
 
@@ -142,20 +153,18 @@ public final class CarveSession implements Closeable {
         }
         closed = true;
         long now = System.currentTimeMillis();
-        String body =
-                "session_id="
-                        + sessionId
-                        + "\n"
-                        + "session_start_hash="
-                        + startHash.toHex()
-                        + "\n"
-                        + "ended_hlc="
-                        + now
-                        + "\n"
-                        + "reason=NORMAL\n";
+        AiSessionEnded ended =
+                AiSessionEnded.newBuilder()
+                        .setSessionId(sessionId)
+                        .setSessionStartHash(ByteString.copyFrom(startHash.toByteArray()))
+                        .setEndedHlc(now)
+                        .setReason(EndReason.NORMAL)
+                        .build();
+        AiSessionEvent envelope = AiSessionEvent.newBuilder().setEnded(ended).build();
         producer.write()
-                .payload(body.getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                .payload(envelope.toByteArray())
                 .eventType(SCHEMA_TAG_ENDED)
+                .schemaHash(LifecycleSchemaHashes.AI_SESSION_EVENT)
                 .intendedAfter(startHash)
                 .send();
     }

@@ -6,11 +6,12 @@ package com.carvetrace.sdk.session;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.carvetrace.protocol.ai.proto.AiSessionEvent;
 import com.carvetrace.protocol.content.ContentRef;
 import com.carvetrace.protocol.event.CarveEvent;
 import com.carvetrace.protocol.event.EventHash;
+import com.carvetrace.protocol.lifecycle.LifecycleSchemaHashes;
 import com.carvetrace.protocol.producer.WriteResult;
 import com.carvetrace.sdk.chain.ProducerContext;
 import com.carvetrace.sdk.pro.producer.EventProducer;
@@ -122,9 +123,15 @@ class CarveSessionEndToEndTest {
                 CarveSession.start(producer, "batch-1", Map.of("model", "v1"))) {
             assertNotNull(session.startHash());
             assertEquals(1, ctx.events.size(), "session_started event emitted");
-            String payload = new String(ctx.events.get(0).payload());
-            assertTrue(payload.contains("session_id=batch-1"));
-            assertTrue(payload.contains("meta.model=v1"));
+            CarveEvent ev = ctx.events.get(0);
+            assertEquals(
+                    java.util.HexFormat.of().formatHex(LifecycleSchemaHashes.AI_SESSION_EVENT),
+                    java.util.HexFormat.of().formatHex(ev.schemaHash()),
+                    "schema_hash must pin AI_SESSION_EVENT (no zero-hash)");
+            AiSessionEvent envelope = AiSessionEvent.parseFrom(ev.payload());
+            assertEquals(AiSessionEvent.EventCase.STARTED, envelope.getEventCase());
+            assertEquals("batch-1", envelope.getStarted().getSessionId());
+            assertEquals("v1", envelope.getStarted().getMetadataOrThrow("model"));
         }
     }
 
@@ -143,7 +150,15 @@ class CarveSessionEndToEndTest {
                 List.of(startHash),
                 ended.intendedAfter(),
                 "ended event references started via intended_after");
-        assertTrue(new String(ended.payload()).contains("reason=NORMAL"));
+        assertEquals(
+                java.util.HexFormat.of().formatHex(LifecycleSchemaHashes.AI_SESSION_EVENT),
+                java.util.HexFormat.of().formatHex(ended.schemaHash()),
+                "ended schema_hash must pin AI_SESSION_EVENT (no zero-hash)");
+        AiSessionEvent envelope = AiSessionEvent.parseFrom(ended.payload());
+        assertEquals(AiSessionEvent.EventCase.ENDED, envelope.getEventCase());
+        assertEquals("batch-2", envelope.getEnded().getSessionId());
+        assertEquals(
+                com.carvetrace.protocol.ai.proto.EndReason.NORMAL, envelope.getEnded().getReason());
     }
 
     @Test
