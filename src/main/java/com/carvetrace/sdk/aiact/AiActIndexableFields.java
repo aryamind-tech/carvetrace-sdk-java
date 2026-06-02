@@ -90,11 +90,32 @@ public final class AiActIndexableFields {
                     new Schema(
                             hex(LifecycleSchemaHashes.AI_INFERENCE),
                             "AI Inference",
-                            List.of(Field.text("model_id"), Field.text("decision"))),
+                            List.of(
+                                    Field.text("model_id"),
+                                    Field.text("decision"),
+                                    // CARVETRACE.LLM.PARITY 2026-06-02 — the input/output blob
+                                    // hash couple lets auditors query "show me the inference
+                                    // event for THIS output blob". 32-byte hex equality lookup ;
+                                    // PII-free by construction (hashes leak nothing about
+                                    // content beyond presence).
+                                    Field.text("input_blob_hash"),
+                                    Field.text("output_blob_hash"),
+                                    // F4 — policy hash. Auditors query "decisions made under
+                                    // policy version X" via this index.
+                                    Field.text("governing_policy_hash"),
+                                    // F1 provenance — enum choices for filter UI.
+                                    Field.choice("decision_source", decisionSourceChoices()))),
                     new Schema(
                             hex(LifecycleSchemaHashes.HUMAN_OVERSIGHT),
                             "Human Oversight",
                             List.of(Field.choice("action", oversightActionChoices()))));
+
+    private static List<String> decisionSourceChoices() {
+        return Stream.of(com.carvetrace.protocol.ai.proto.DecisionSource.values())
+                .filter(s -> s != com.carvetrace.protocol.ai.proto.DecisionSource.UNRECOGNIZED)
+                .map(Enum::name)
+                .toList();
+    }
 
     private static List<String> oversightActionChoices() {
         return Stream.of(OversightAction.values())

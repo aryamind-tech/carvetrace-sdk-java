@@ -80,11 +80,18 @@ public final class RichReportComputer {
      * oversight_coverage_rate} and the {@code decisions_without_oversight} risk indicator without
      * decoding every event payload.
      *
-     * <p>The verify module deliberately doesn't hardcode any specific protocol schema_hashes — the
-     * CLI (which knows {@code LifecycleSchemaHashes}) populates this at compute time.
+     * <p>Schema-agnostic by design — callers may supply their own hashes for non-standard lifecycle
+     * types. The canonical AI Act framing (HUMAN_OVERSIGHT numerator, AI_INFERENCE denominator) is
+     * available via the {@link #aiActStandard()} convenience factory ; route all standard callers
+     * through it to keep the four read-time pipelines (HTTP audit, CLI coverage-report, bundle
+     * export, dashboard) tied to a single definition — the copy-paste of this construction at four
+     * sites had caused the oversight-coverage-rate bug shipped pre-2026-05-25 where one site
+     * silently picked BIOMETRIC_MATCH instead of AI_INFERENCE.
      */
     public record EventClassification(
             Set<String> oversightSchemaHashHex, Set<String> inferenceSchemaHashHex) {
+
+        private static final java.util.HexFormat HEX = java.util.HexFormat.of();
 
         public EventClassification {
             oversightSchemaHashHex =
@@ -95,6 +102,23 @@ public final class RichReportComputer {
 
         public static EventClassification empty() {
             return new EventClassification(Set.of(), Set.of());
+        }
+
+        /**
+         * Canonical AI Act framing : {@code oversight = HUMAN_OVERSIGHT}, {@code inference =
+         * AI_INFERENCE}. Single source of truth — replaces four copy-pasted inline constructions
+         * across HTTP audit, CLI coverage-report, bundle export, and dashboard service.
+         */
+        public static EventClassification aiActStandard() {
+            return new EventClassification(
+                    Set.of(
+                            HEX.formatHex(
+                                    com.carvetrace.protocol.lifecycle.LifecycleSchemaHashes
+                                            .HUMAN_OVERSIGHT)),
+                    Set.of(
+                            HEX.formatHex(
+                                    com.carvetrace.protocol.lifecycle.LifecycleSchemaHashes
+                                            .AI_INFERENCE)));
         }
     }
 

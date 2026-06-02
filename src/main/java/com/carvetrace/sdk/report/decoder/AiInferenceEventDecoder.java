@@ -10,6 +10,7 @@
 package com.carvetrace.sdk.report.decoder;
 
 import com.carvetrace.protocol.ai.proto.AiInferenceEvent;
+import com.carvetrace.protocol.ai.proto.DecisionSource;
 import com.carvetrace.protocol.event.CarveEvent;
 import com.carvetrace.protocol.lifecycle.LifecycleSchemaHashes;
 import com.carvetrace.sdk.pii.Pseudonymizer;
@@ -20,11 +21,21 @@ import java.util.logging.Logger;
 
 /**
  * Decodes {@link AiInferenceEvent} payloads (defined in {@code ai_event.proto}). The richer
- * inference proto with {@code reason_codes} + {@code context_hash}.
+ * inference proto with {@code reason_codes} + {@code context_hash} + (CARVETRACE.LLM.PARITY
+ * 2026-06-02) {@code input_blob_hash}, {@code output_blob_hash}, {@code governing_policy_hash} and
+ * {@code decision_source} for opaque LLM observability.
  *
  * <p>Distinct from {@link InferenceEventDecoder}, which targets the slimmer {@code InferenceEvent}
  * proto in {@code evidence_ai.proto} (Annex IV-oriented). Per RECON Q3 / operator decision : two
  * decoders, no fusion.
+ *
+ * <p><b>Opaque-output semantics</b> : when {@link DecisionSource#DECISION_SOURCE_NOT_DECLARED} the
+ * producer chose not to extract structured fields from a blob output. If {@code decision} is also
+ * empty the decoder surfaces a first-class {@code "(opaque output, no operator-declared decision)"}
+ * record so the event remains visible without lying about decoded fields. If {@code decision} IS
+ * filled (operator left {@code decision_source} default but provided the value anyway) the decoder
+ * respects the supplied decision — the "opaque" sentinel applies ONLY when the decision string is
+ * genuinely empty.
  */
 public final class AiInferenceEventDecoder implements PayloadDecoder {
 
@@ -36,6 +47,14 @@ public final class AiInferenceEventDecoder implements PayloadDecoder {
     /** Pseudonymizer category for subject identifiers. */
     static final String SUBJECT_CATEGORY = "subject";
 
+    /**
+     * First-class verdict surfaced when the producer declared an opaque output without supplying a
+     * structured decision. Cohesive with chantier Y' (2026-05-26) : the renderers filter the {@code
+     * "undecoded_schema_hash=..."} sentinel ; this is the HONEST replacement for events the
+     * producer marks as opaque-by-design.
+     */
+    static final String OPAQUE_OUTPUT_VERDICT = "(opaque output, no operator-declared decision)";
+
     @Override
     public List<DecodedDecisionRecord> decode(
             CarveEvent event, PrivacyMode mode, Pseudonymizer pseudonymizer) {
@@ -45,11 +64,15 @@ public final class AiInferenceEventDecoder implements PayloadDecoder {
         } catch (InvalidProtocolBufferException e) {
             return List.of();
         }
-        // Operator patch P1.B — plausibility check : if BOTH model_id and subject_pseudonym
-        // are empty after parse, this is almost certainly garbage that proto3 permissively
-        // parsed as a default-instance. Route to raw fallback with the
-        // DECODE_QUALITY_LIKELY_GARBAGE annotation so renderers can flag it.
-        if (payload.getModelId().isEmpty() && payload.getSubjectPseudonym().isEmpty()) {
+        // Operator patch P1.B + CARVETRACE.LLM.PARITY relaxation — plausibility check : route to
+        // raw fallback only when model_id AND subject_pseudonym AND output_blob_hash are ALL
+        // empty. An opaque LLM event with only output_blob_hash populated is INTENTIONAL — not
+        // garbage. The previous (model_id && subject_pseudonym empty) check would have wrongly
+        // routed such events to the "undecoded" path that Y' filters out of visibility.
+        boolean hasOutputBlobHash = payload.getOutputBlobHash().size() == 32;
+        if (payload.getModelId().isEmpty()
+                && payload.getSubjectPseudonym().isEmpty()
+                && !hasOutputBlobHash) {
             return DecoderSupport.plausibilityFailFallback(
                     event, mode, pseudonymizer, LOG, "ai_inference");
         }
@@ -71,6 +94,14 @@ public final class AiInferenceEventDecoder implements PayloadDecoder {
 
         java.util.List<String> redactedFields = new java.util.ArrayList<>();
         String selectedOption = payload.getDecision();
+        // CARVETRACE.LLM.PARITY — honest opaque verdict. The substitution applies ONLY when
+        // decision_source is NOT_DECLARED AND the decision string is genuinely empty. An
+        // operator who leaves decision_source at the proto3 default but still fills `decision`
+        // gets their decision through as-is — robustness against accidental opaque-flagging.
+        if (payload.getDecisionSource() == DecisionSource.DECISION_SOURCE_NOT_DECLARED
+                && selectedOption.isEmpty()) {
+            selectedOption = OPAQUE_OUTPUT_VERDICT;
+        }
         String rationaleSummary = ""; // AiInferenceEvent doesn't carry rationale ; left empty
         List<String> reasonCodes = payload.getReasonCodesList();
         if (DecoderSupport.redactFreeText(mode)) {
@@ -91,6 +122,10 @@ public final class AiInferenceEventDecoder implements PayloadDecoder {
                         reasonCodes,
                         rationaleSummary);
 
+        // References : the payload SHA-256 already covers the signed proto, which now embeds
+        // input_blob_hash + output_blob_hash + governing_policy_hash when supplied. Renderers
+        // that want to surface those bytes-32 hashes individually can do so by re-parsing the
+        // proto at render time — this decoder keeps the existing References shape.
         References references =
                 new References(
                         "",

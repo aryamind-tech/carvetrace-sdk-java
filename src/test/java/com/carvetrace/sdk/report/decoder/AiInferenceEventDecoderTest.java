@@ -153,4 +153,158 @@ class AiInferenceEventDecoderTest {
         assertThat(records.get(0).annotation().decodeQuality())
                 .contains(PrivacyAnnotation.DECODE_QUALITY_LIKELY_GARBAGE);
     }
+
+    // ----------------------------------------------------------------------
+    // CARVETRACE.LLM.PARITY 2026-06-02 — opaque output + decision_source
+    // ----------------------------------------------------------------------
+
+    @Test
+    void opaque_output_with_not_declared_source_and_empty_decision_surfaces_first_class_verdict() {
+        // The "honest opaque" case : producer declared an LLM blob output without extracting
+        // structured fields. The decoder MUST surface "(opaque output, no operator-declared
+        // decision)" instead of leaving the decision row blank or routing to undecoded
+        // (which the Y' renderers filter out — making the event invisible).
+        AiInferenceEvent opaque =
+                AiInferenceEvent.newBuilder()
+                        .setModelId("gpt-4")
+                        .setOutputBlobHash(ByteString.copyFrom(new byte[32]))
+                        .setDecisionSource(
+                                com.carvetrace.protocol.ai.proto.DecisionSource
+                                        .DECISION_SOURCE_NOT_DECLARED)
+                        // decision intentionally NOT set
+                        .build();
+        CarveEvent event =
+                DecoderTestSupport.eventWithPayload(
+                        LifecycleSchemaHashes.AI_INFERENCE, opaque.toByteArray());
+
+        List<DecodedDecisionRecord> records =
+                decoder.decode(event, PrivacyMode.INTERNAL, IdentityPseudonymizer.INSTANCE);
+
+        assertThat(records).hasSize(1);
+        assertThat(records.get(0).decision().selectedOption())
+                .isEqualTo("(opaque output, no operator-declared decision)");
+    }
+
+    @Test
+    void decision_filled_with_default_source_is_NOT_overridden_by_opaque_verdict() {
+        // ROBUSTNESS POINT — the operator left decision_source at proto3 default (NOT_DECLARED)
+        // but DID fill `decision`. The decoder MUST respect the supplied decision ; treating
+        // this as opaque would lie about the operator's stated outcome. The opaque verdict
+        // applies ONLY when source is NOT_DECLARED AND decision is genuinely empty.
+        AiInferenceEvent mixed =
+                AiInferenceEvent.newBuilder()
+                        .setModelId("acme-classifier")
+                        .setDecision("APPROVED")
+                        .setConfidence(0.91)
+                        // decision_source NOT set → proto3 default = NOT_DECLARED (0)
+                        .build();
+        CarveEvent event =
+                DecoderTestSupport.eventWithPayload(
+                        LifecycleSchemaHashes.AI_INFERENCE, mixed.toByteArray());
+
+        List<DecodedDecisionRecord> records =
+                decoder.decode(event, PrivacyMode.INTERNAL, IdentityPseudonymizer.INSTANCE);
+
+        assertThat(records).hasSize(1);
+        assertThat(records.get(0).decision().selectedOption()).isEqualTo("APPROVED");
+        assertThat(records.get(0).decision().confidence()).isEqualTo(0.91);
+    }
+
+    @Test
+    void operator_declared_source_with_decision_passes_through_verbatim() {
+        AiInferenceEvent declared =
+                AiInferenceEvent.newBuilder()
+                        .setModelId("gpt-4")
+                        .setDecision("good fit")
+                        .setConfidence(0.88)
+                        .setDecisionSource(
+                                com.carvetrace.protocol.ai.proto.DecisionSource
+                                        .DECISION_SOURCE_OPERATOR_DECLARED)
+                        .setOutputBlobHash(ByteString.copyFrom(new byte[32]))
+                        .build();
+        CarveEvent event =
+                DecoderTestSupport.eventWithPayload(
+                        LifecycleSchemaHashes.AI_INFERENCE, declared.toByteArray());
+
+        DecodedDecisionRecord r =
+                decoder.decode(event, PrivacyMode.INTERNAL, IdentityPseudonymizer.INSTANCE).get(0);
+
+        assertThat(r.decision().selectedOption()).isEqualTo("good fit");
+    }
+
+    @Test
+    void model_native_source_with_decision_passes_through_verbatim() {
+        AiInferenceEvent native_ =
+                AiInferenceEvent.newBuilder()
+                        .setModelId("gpt-4-fn-calling")
+                        .setDecision("schedule_interview")
+                        .setConfidence(0.95)
+                        .setDecisionSource(
+                                com.carvetrace.protocol.ai.proto.DecisionSource
+                                        .DECISION_SOURCE_MODEL_NATIVE)
+                        .build();
+        CarveEvent event =
+                DecoderTestSupport.eventWithPayload(
+                        LifecycleSchemaHashes.AI_INFERENCE, native_.toByteArray());
+
+        DecodedDecisionRecord r =
+                decoder.decode(event, PrivacyMode.INTERNAL, IdentityPseudonymizer.INSTANCE).get(0);
+
+        assertThat(r.decision().selectedOption()).isEqualTo("schedule_interview");
+    }
+
+    @Test
+    void opaque_event_with_only_output_blob_hash_does_NOT_route_to_garbage_fallback() {
+        // CARVETRACE.LLM.PARITY plausibility-check relaxation : an opaque event with model_id
+        // empty + subject_pseudonym empty BUT output_blob_hash populated is INTENTIONAL
+        // (minimal LLM observability). The plausibility-fail fallback would have hidden it.
+        AiInferenceEvent minimal =
+                AiInferenceEvent.newBuilder()
+                        .setOutputBlobHash(ByteString.copyFrom(new byte[32]))
+                        .build();
+        CarveEvent event =
+                DecoderTestSupport.eventWithPayload(
+                        LifecycleSchemaHashes.AI_INFERENCE, minimal.toByteArray());
+
+        List<DecodedDecisionRecord> records =
+                decoder.decode(event, PrivacyMode.INTERNAL, IdentityPseudonymizer.INSTANCE);
+
+        assertThat(records).hasSize(1);
+        // Path : NOT raw_payload (would mean it routed to the fallback)
+        assertThat(records.get(0).decision().label()).isEqualTo("ai.inference");
+        assertThat(records.get(0).decision().selectedOption())
+                .isEqualTo("(opaque output, no operator-declared decision)");
+    }
+
+    @Test
+    void governing_policy_hash_passes_through_in_signed_payload_when_set() {
+        // F4 — the policy hash is signed (it's in the payload bytes), so a verifier with the
+        // .pb can confirm policy version X was in force. The decoder itself doesn't surface
+        // the bytes in DecodedDecisionRecord today (renderers will pick them up at render time
+        // when needed). This test asserts the field round-trips through the proto without the
+        // decoder rejecting or mangling the event.
+        byte[] policyHash = new byte[32];
+        for (int i = 0; i < 32; i++) policyHash[i] = (byte) i;
+        AiInferenceEvent withPolicy =
+                AiInferenceEvent.newBuilder()
+                        .setModelId("classifier")
+                        .setDecision("approved")
+                        .setGoverningPolicyHash(ByteString.copyFrom(policyHash))
+                        .build();
+        CarveEvent event =
+                DecoderTestSupport.eventWithPayload(
+                        LifecycleSchemaHashes.AI_INFERENCE, withPolicy.toByteArray());
+
+        // Re-parse to confirm round-trip integrity.
+        try {
+            AiInferenceEvent parsed = AiInferenceEvent.parseFrom(event.payload());
+            assertThat(parsed.getGoverningPolicyHash().toByteArray()).isEqualTo(policyHash);
+        } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+            throw new AssertionError("payload should parse", e);
+        }
+        // Decoder accepts the event normally (no garbage routing).
+        DecodedDecisionRecord r =
+                decoder.decode(event, PrivacyMode.INTERNAL, IdentityPseudonymizer.INSTANCE).get(0);
+        assertThat(r.decision().selectedOption()).isEqualTo("approved");
+    }
 }
