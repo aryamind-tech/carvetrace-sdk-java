@@ -5,11 +5,13 @@
 package com.carvetrace.sdk.oversight;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.carvetrace.protocol.ai.proto.HumanOversightEvent;
+import com.carvetrace.protocol.ai.proto.OversightAction;
 import com.carvetrace.protocol.content.ContentRef;
 import com.carvetrace.protocol.event.CarveEvent;
 import com.carvetrace.protocol.event.EventHash;
+import com.carvetrace.protocol.lifecycle.LifecycleSchemaHashes;
 import com.carvetrace.protocol.producer.WriteResult;
 import com.carvetrace.sdk.chain.ProducerContext;
 import com.carvetrace.sdk.pro.producer.EventProducer;
@@ -115,7 +117,11 @@ class OversightChainReplayTest {
     @Test
     void inference_then_oversight_replay_shows_causal_link() throws Exception {
         Ctx ctx = new Ctx(generateKey());
-        EventProducer producer = EventProducer.wrap(ctx);
+        // CARVETRACE.SCHEMA_INTEGRITY Piece 0 — HumanOversightEvent.reviewer_id is @PII ;
+        // the typed-proto reroute correctly trips the PII guardrail, which the pre-Piece-0
+        // text-blob path silently bypassed. Tests declare self-managed (the reviewer_id
+        // values below are pseudonyms).
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
         OversightEmitter emitter = new OversightEmitter(producer);
 
         // Step 1: write an inference
@@ -145,11 +151,23 @@ class OversightChainReplayTest {
                 List.of(inf.hash()),
                 ovr.intendedAfter(),
                 "oversight cryptographically references inference via intended_after");
-        // The oversight payload encodes the inference event hash directly too
-        String ovrPayload = new String(ovr.payload());
-        assertTrue(
-                ovrPayload.contains("inference_event_hash=" + inf.hash().toHex()),
-                "oversight payload contains hex-encoded inference hash for verifier ergonomics");
+        // CARVETRACE.SCHEMA_INTEGRITY Piece 0 — the oversight payload is now a typed
+        // HumanOversightEvent proto whose inference_event_hash field carries the inference
+        // hash as raw bytes (NOT a hex string inside a text blob).
+        HumanOversightEvent parsedOvr = HumanOversightEvent.parseFrom(ovr.payload());
+        assertEquals(
+                com.google.protobuf.ByteString.copyFrom(inf.hash().toByteArray()),
+                parsedOvr.getInferenceEventHash(),
+                "oversight payload's HumanOversightEvent.inference_event_hash field MUST"
+                        + " carry the inference event hash as raw bytes");
+        assertEquals(OversightAction.APPROVE, parsedOvr.getAction());
+        assertEquals("radiologist-pseudonym", parsedOvr.getReviewerId());
+        // Piece 0 schema-hash flip : on-chain schema_hash now equals HUMAN_OVERSIGHT, not
+        // the pre-Piece-0 zero bytes that bypassed Piece 1's binding verifier.
+        org.junit.jupiter.api.Assertions.assertArrayEquals(
+                LifecycleSchemaHashes.HUMAN_OVERSIGHT,
+                ovr.schemaHash(),
+                "Piece 0 reroute MUST flip the on-chain schema_hash to HUMAN_OVERSIGHT");
 
         // Chain integrity: inference's parent is GENESIS, oversight's parent is inference
         assertEquals(EventHash.GENESIS, inf.parentHash());
@@ -159,7 +177,11 @@ class OversightChainReplayTest {
     @Test
     void multiple_oversights_for_same_inference() throws Exception {
         Ctx ctx = new Ctx(generateKey());
-        EventProducer producer = EventProducer.wrap(ctx);
+        // CARVETRACE.SCHEMA_INTEGRITY Piece 0 — HumanOversightEvent.reviewer_id is @PII ;
+        // the typed-proto reroute correctly trips the PII guardrail, which the pre-Piece-0
+        // text-blob path silently bypassed. Tests declare self-managed (the reviewer_id
+        // values below are pseudonyms).
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
         OversightEmitter emitter = new OversightEmitter(producer);
 
         // 1 inference + 3 different reviewers

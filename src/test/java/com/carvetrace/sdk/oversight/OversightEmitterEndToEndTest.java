@@ -5,7 +5,6 @@
 package com.carvetrace.sdk.oversight;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -117,7 +116,7 @@ class OversightEmitterEndToEndTest {
     @Test
     void emit_writes_oversight_event_with_intended_after_to_inference() throws Exception {
         Ctx ctx = new Ctx(generateKey());
-        EventProducer producer = EventProducer.wrap(ctx);
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
         OversightEmitter emitter = new OversightEmitter(producer);
 
         // Simulate an inference event hash
@@ -139,16 +138,21 @@ class OversightEmitterEndToEndTest {
                 List.of(inferenceHash),
                 ev.intendedAfter(),
                 "oversight event references inference via intended_after");
-        String payload = new String(ev.payload());
-        assertTrue(payload.contains("action=APPROVE"));
-        assertTrue(payload.contains("reviewer_id=reviewer-pseudonym-abc"));
-        assertTrue(payload.contains("inference_event_hash="));
+        // CARVETRACE.SCHEMA_INTEGRITY Piece 0 — payload is now a typed HumanOversightEvent
+        // proto, not a hand-built text blob. Assertions read the typed fields.
+        com.carvetrace.protocol.ai.proto.HumanOversightEvent parsed =
+                com.carvetrace.protocol.ai.proto.HumanOversightEvent.parseFrom(ev.payload());
+        assertEquals(com.carvetrace.protocol.ai.proto.OversightAction.APPROVE, parsed.getAction());
+        assertEquals("reviewer-pseudonym-abc", parsed.getReviewerId());
+        assertEquals(
+                com.google.protobuf.ByteString.copyFrom(inferenceHash.toByteArray()),
+                parsed.getInferenceEventHash());
     }
 
     @Test
     void emit_override_includes_override_decision() throws Exception {
         Ctx ctx = new Ctx(generateKey());
-        EventProducer producer = EventProducer.wrap(ctx);
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
         OversightEmitter emitter = new OversightEmitter(producer);
         emitter.emit(
                 new EventHash(new byte[32]),
@@ -158,20 +162,27 @@ class OversightEmitterEndToEndTest {
                 "Model confidence too low",
                 new byte[32],
                 new byte[64]);
-        String payload = new String(ctx.events.get(0).payload());
-        assertTrue(payload.contains("override_decision=ESCALATE_TO_HUMAN"));
+        // Piece 0 — typed-proto assertion.
+        com.carvetrace.protocol.ai.proto.HumanOversightEvent parsed =
+                com.carvetrace.protocol.ai.proto.HumanOversightEvent.parseFrom(
+                        ctx.events.get(0).payload());
+        assertEquals("ESCALATE_TO_HUMAN", parsed.getOverrideDecision());
+        assertEquals(com.carvetrace.protocol.ai.proto.OversightAction.OVERRIDE, parsed.getAction());
     }
 
     @Test
     void emit_skips_empty_override_decision_for_approve() throws Exception {
         Ctx ctx = new Ctx(generateKey());
-        EventProducer producer = EventProducer.wrap(ctx);
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
         OversightEmitter emitter = new OversightEmitter(producer);
         emitter.emit(
                 new EventHash(new byte[32]), "r", "APPROVE", "", "ok", new byte[32], new byte[64]);
-        String payload = new String(ctx.events.get(0).payload());
-        assertFalse(
-                payload.contains("override_decision="),
-                "empty override_decision omitted from payload");
+        // Piece 0 — typed proto. empty override_decision → proto3 default empty string.
+        com.carvetrace.protocol.ai.proto.HumanOversightEvent parsed =
+                com.carvetrace.protocol.ai.proto.HumanOversightEvent.parseFrom(
+                        ctx.events.get(0).payload());
+        assertTrue(
+                parsed.getOverrideDecision().isEmpty(),
+                "empty override_decision MUST stay empty in the proto");
     }
 }
