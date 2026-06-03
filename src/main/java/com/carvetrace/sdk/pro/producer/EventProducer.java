@@ -218,6 +218,11 @@ public final class EventProducer {
         private com.carvetrace.protocol.content.ContentRef contentRef;
         private byte[] idempotencyToken;
         private byte[] schemaHash;
+        // CARVETRACE.SCHEMA_INTEGRITY Phase 1 — captured when payload(Message) is called.
+        // At send() the SDK derives the canonical schema hash from this descriptor and verifies
+        // any caller-supplied schemaHash equals it ; mismatch raises SchemaHashMismatchException.
+        // Null when the byte[] payload overload is used (legacy escape hatch ; caller-trust).
+        private com.google.protobuf.Descriptors.Descriptor payloadDescriptor;
         private List<EventHash> intendedAfter;
         private boolean intendedAfterExplicit;
         private String eventType = "";
@@ -295,6 +300,11 @@ public final class EventProducer {
                 }
             }
             this.payload = effective.toByteArray();
+            // CARVETRACE.SCHEMA_INTEGRITY Phase 1 — record the descriptor so send() can derive
+            // the canonical schema hash from it (and refuse a stamp mismatch). Either the
+            // pseudonymized or the original message's descriptor is fine — pseudonymization
+            // does not change the proto type ; PiiWalker writes to the same field shapes.
+            this.payloadDescriptor = effective.getDescriptorForType();
             return this;
         }
 
@@ -389,7 +399,22 @@ public final class EventProducer {
             }
             List<EventHash> resolved =
                     intendedAfterExplicit ? intendedAfter : CausalContext.currentCausalHashes();
-            byte[] effectiveSchemaHash = schemaHash != null ? schemaHash : EMPTY_SCHEMA_HASH;
+            // CARVETRACE.SCHEMA_INTEGRITY Phase 1 — derive schema_hash from the typed proto's
+            // descriptor when payload(Message) was used. If the caller ALSO explicitly set a
+            // schemaHash, refuse a mismatch with a typed SchemaHashMismatchException — the SDK
+            // never stamps a payload with a discriminator that does not match its actual type.
+            // The byte[] payload path (legacy escape hatch) keeps caller-trust behaviour.
+            byte[] effectiveSchemaHash;
+            if (payloadDescriptor != null) {
+                byte[] derived = deriveSchemaHash(payloadDescriptor);
+                if (schemaHash != null && !java.util.Arrays.equals(schemaHash, derived)) {
+                    throw new SchemaHashMismatchException(
+                            payloadDescriptor.getFullName(), derived, schemaHash);
+                }
+                effectiveSchemaHash = derived;
+            } else {
+                effectiveSchemaHash = schemaHash != null ? schemaHash : EMPTY_SCHEMA_HASH;
+            }
             WriteResult result;
             if (contentRef != null) {
                 // writeRefEvent retains the v0.1 signature ; the schemaHash is forced to
@@ -420,6 +445,24 @@ public final class EventProducer {
                 return resolveDeduplicatedEvent(producer.context, dedup.eventHash());
             }
             throw new IllegalStateException("unknown WriteResult variant: " + result);
+        }
+
+        /**
+         * CARVETRACE.SCHEMA_INTEGRITY Phase 1 — canonical schema-hash derivation for the typed
+         * proto payload path. Mirrors {@code
+         * com.carvetrace.protocol.lifecycle.LifecycleSchemaHashes#computeForMessage} byte-for-byte
+         * (proven by {@code LifecycleSchemaHashDeterminismTest}). Kept here as a tiny inline helper
+         * so the producer does not depend on the lifecycle constants module.
+         */
+        private static byte[] deriveSchemaHash(
+                com.google.protobuf.Descriptors.Descriptor descriptor) {
+            try {
+                java.security.MessageDigest sha256 =
+                        java.security.MessageDigest.getInstance("SHA-256");
+                return sha256.digest(descriptor.toProto().toByteArray());
+            } catch (java.security.NoSuchAlgorithmException e) {
+                throw new IllegalStateException("SHA-256 unavailable", e);
+            }
         }
 
         private static CarveEvent resolveDeduplicatedEvent(
