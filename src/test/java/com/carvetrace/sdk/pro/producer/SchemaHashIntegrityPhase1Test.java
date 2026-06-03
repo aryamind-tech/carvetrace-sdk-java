@@ -51,21 +51,21 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
- * CARVETRACE.SCHEMA_INTEGRITY Phase 1 — pins the contract that the SDK's typed-payload write
- * path DERIVES the schema_hash from the proto descriptor (and refuses a caller-supplied
- * mismatch with a typed {@link SchemaHashMismatchException}).
+ * CARVETRACE.SCHEMA_INTEGRITY Phase 1 — pins the contract that the SDK's typed-payload write path
+ * DERIVES the schema_hash from the proto descriptor (and refuses a caller-supplied mismatch with a
+ * typed {@link SchemaHashMismatchException}).
  *
- * <p>SMOKE 1 (honest path) : for every typed proto enumerated in {@link LifecycleSchemaHashes},
- * a write through {@code WriteRequestBuilder.payload(Message)} produces a schema_hash
- * byte-identical to the existing {@code LifecycleSchemaHashes} constant. Proves the Phase 1
- * derive path is hash-stable for ALL existing typed protos — no chain orphaning.
+ * <p>SMOKE 1 (honest path) : for every typed proto enumerated in {@link LifecycleSchemaHashes}, a
+ * write through {@code WriteRequestBuilder.payload(Message)} produces a schema_hash byte-identical
+ * to the existing {@code LifecycleSchemaHashes} constant. Proves the Phase 1 derive path is
+ * hash-stable for ALL existing typed protos — no chain orphaning.
  *
- * <p>SMOKE 2 (attack path) : a caller packs payload X but stamps a wrong schema_hash → the
- * SDK refuses the write at {@code .send()} with a typed {@link SchemaHashMismatchException}.
- * The check fires BEFORE any bytes leave the SDK.
+ * <p>SMOKE 2 (attack path) : a caller packs payload X but stamps a wrong schema_hash → the SDK
+ * refuses the write at {@code .send()} with a typed {@link SchemaHashMismatchException}. The check
+ * fires BEFORE any bytes leave the SDK.
  *
- * <p>SMOKE 3 lives in carvetrace-verify's existing Piece 1 + H2 harness (no edit needed —
- * the binding verifier's contract is untouched ; Phase 1 only adds a write-side gate).
+ * <p>SMOKE 3 lives in carvetrace-verify's existing Piece 1 + H2 harness (no edit needed — the
+ * binding verifier's contract is untouched ; Phase 1 only adds a write-side gate).
  */
 class SchemaHashIntegrityPhase1Test {
 
@@ -230,8 +230,7 @@ class SchemaHashIntegrityPhase1Test {
         out.put(
                 "AI_INFERENCE",
                 new ProtoFixture(
-                        AiInferenceEvent.newBuilder().build(),
-                        LifecycleSchemaHashes.AI_INFERENCE));
+                        AiInferenceEvent.newBuilder().build(), LifecycleSchemaHashes.AI_INFERENCE));
         out.put(
                 "HUMAN_OVERSIGHT",
                 new ProtoFixture(
