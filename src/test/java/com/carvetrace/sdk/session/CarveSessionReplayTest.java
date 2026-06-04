@@ -117,7 +117,9 @@ class CarveSessionReplayTest {
     @Test
     void session_bracket_visible_on_replay() throws Exception {
         Ctx ctx = new Ctx(generateKey());
-        EventProducer producer = EventProducer.wrap(ctx);
+        // Phase N3 — byte[] payload writes require an explicit PII posture ; these are opaque
+        // test bytes with no PII, so acknowledgePiiSelfManaged() is the honest posture.
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
 
         EventHash sessionStart;
         try (CarveSession session = CarveSession.start(producer, "batch-A", Map.of())) {

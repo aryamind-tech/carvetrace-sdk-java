@@ -240,19 +240,52 @@ class EventProducerProtoPiiTest {
     }
 
     @Test
-    void raw_bytes_payload_path_does_not_invoke_guardrail() throws Exception {
-        // Documents the API surface : the SDK cannot inspect pre-serialised bytes, so the
-        // guardrail intentionally does not fire on byte[] payloads. This is the back-compat path.
+    void raw_bytes_payload_path_REJECTED_post_N3_without_posture() throws Exception {
+        // CARVETRACE.FORGEABILITY Phase N3 GAP-CLOSE PROOF :
+        // Pre-N3 the byte[] hatch silently bypassed PII enforcement — a clear-text
+        // PII-bearing payload could be written via raw .toByteArray() with no posture.
+        // The pre-N3 contract LIVED in this same test under the name
+        // `raw_bytes_payload_path_does_not_invoke_guardrail` ; flipping the assertion
+        // here is the documentation of the regulatory-grounds fix.
+        // Post-N3 the producer refuses byte[] writes without an explicit PiiPosture.
         InMemoryCtx ctx = new InMemoryCtx(generateKey());
-        EventProducer producer = EventProducer.wrap(ctx);
+        EventProducer producer = EventProducer.wrap(ctx); // no posture set
 
         AiInferenceEvent event = inferenceWith("user-12345", "raw").build();
+
+        assertThatThrownBy(() -> producer.write().payload(event.toByteArray()).send())
+                .isInstanceOf(PiiUnacknowledgedException.class)
+                .hasMessageContaining("payload(byte[])")
+                .hasMessageContaining("acknowledgePiiSelfManaged")
+                .hasMessageContaining("payload(Message)");
+        assertThat(ctx.events).as("nothing written when posture missing").isEmpty();
+    }
+
+    @Test
+    void raw_bytes_payload_path_ALLOWED_with_selfManaged_posture() throws Exception {
+        // The honest SelfManaged path : caller accepts responsibility for upstream PII
+        // and the SDK writes the opaque bytes verbatim.
+        InMemoryCtx ctx = new InMemoryCtx(generateKey());
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
+
+        AiInferenceEvent event = inferenceWith("pseudo-16852973", "raw").build();
         producer.write().payload(event.toByteArray()).send();
 
         assertThat(ctx.events).hasSize(1);
-        AiInferenceEvent onChain = AiInferenceEvent.parseFrom(ctx.events.get(0).payload());
-        assertThat(onChain.getSubjectPseudonym())
-                .as("byte[] path bypasses guardrail by design")
-                .isEqualTo("user-12345");
+    }
+
+    @Test
+    void raw_bytes_payload_path_REJECTED_under_pseudonymizing_posture() throws Exception {
+        // Pseudonymizing requires a descriptor to walk ; byte[] has none. The SDK refuses
+        // loudly so the caller cannot believe pseudonymization happened when it could not.
+        InMemoryCtx ctx = new InMemoryCtx(generateKey());
+        EventProducer producer = EventProducer.wrap(ctx).pseudonymizer(pseudonymizer());
+
+        AiInferenceEvent event = inferenceWith("user-12345", "raw").build();
+
+        assertThatThrownBy(() -> producer.write().payload(event.toByteArray()).send())
+                .isInstanceOf(PiiUnacknowledgedException.class)
+                .hasMessageContaining("Pseudonymizing")
+                .hasMessageContaining("payload(Message)");
     }
 }

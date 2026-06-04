@@ -164,7 +164,7 @@ class EventProducerSchemaHashFidelityTest {
     @Test
     void schemaHash_explicitly_set_lands_in_preimage_slot() throws Exception {
         RecordingCtx ctx = new RecordingCtx(newKp());
-        EventProducer producer = EventProducer.wrap(ctx);
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
         byte[] mySchema = new byte[32];
         for (int i = 0; i < 32; i++) mySchema[i] = (byte) (0xA0 + i);
 
@@ -183,7 +183,7 @@ class EventProducerSchemaHashFidelityTest {
         // the schemaHash slot clean (zero bytes when not explicitly set) regardless of what
         // token the caller supplies.
         RecordingCtx ctx = new RecordingCtx(newKp());
-        EventProducer producer = EventProducer.wrap(ctx);
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
         byte[] token = new byte[] {0x11, 0x22, 0x33, 0x44};
 
         producer.write().payload("p".getBytes()).idempotencyToken(token).send();
@@ -204,8 +204,8 @@ class EventProducerSchemaHashFidelityTest {
         RecordingCtx ctxB = new RecordingCtx(newKp());
         // Force the SAME signing key so producerKeyFingerprint is identical (RecordingCtx returns
         // a constant zero-fingerprint anyway, so this just makes the parallel explicit).
-        EventProducer pa = EventProducer.wrap(ctxA);
-        EventProducer pb = EventProducer.wrap(ctxB);
+        EventProducer pa = EventProducer.wrap(ctxA).acknowledgePiiSelfManaged();
+        EventProducer pb = EventProducer.wrap(ctxB).acknowledgePiiSelfManaged();
 
         byte[] schemaA = new byte[32];
         schemaA[0] = (byte) 0x01;
@@ -226,8 +226,8 @@ class EventProducerSchemaHashFidelityTest {
     void same_payload_different_idempotencyToken_yields_identical_event_hashes() throws Exception {
         RecordingCtx ctxA = new RecordingCtx(newKp());
         RecordingCtx ctxB = new RecordingCtx(newKp());
-        EventProducer pa = EventProducer.wrap(ctxA);
-        EventProducer pb = EventProducer.wrap(ctxB);
+        EventProducer pa = EventProducer.wrap(ctxA).acknowledgePiiSelfManaged();
+        EventProducer pb = EventProducer.wrap(ctxB).acknowledgePiiSelfManaged();
 
         byte[] tokenA = new byte[] {1, 2, 3, 4};
         byte[] tokenB = new byte[] {9, 8, 7, 6};

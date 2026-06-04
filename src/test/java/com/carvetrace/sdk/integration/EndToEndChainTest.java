@@ -208,7 +208,8 @@ class EndToEndChainTest {
     void chain_extends_through_three_events() throws Exception {
         KeyPair kp = generateKey();
         InMemoryProducerContext ctx = new InMemoryProducerContext("p", 0, kp);
-        EventProducer producer = EventProducer.wrap(ctx);
+        // Phase N3 — opaque test bytes ; SelfManaged posture.
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
 
         EventHash h1 = producer.write().payload("a".getBytes()).send().hash();
         EventHash h2 = producer.write().payload("b".getBytes()).send().hash();
@@ -226,7 +227,8 @@ class EndToEndChainTest {
     void intended_after_propagates_to_event() throws Exception {
         KeyPair kp = generateKey();
         InMemoryProducerContext ctx = new InMemoryProducerContext("p", 0, kp);
-        EventProducer producer = EventProducer.wrap(ctx);
+        // Phase N3 — opaque test bytes ; SelfManaged posture.
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
 
         EventHash first = producer.write().payload("first".getBytes()).send().hash();
         CarveEvent second =

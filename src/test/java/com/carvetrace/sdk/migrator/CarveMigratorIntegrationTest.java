@@ -150,7 +150,8 @@ class CarveMigratorIntegrationTest {
         g.initialize(new ECGenParameterSpec("secp256r1"));
         KeyPair kp = g.generateKeyPair();
         InMemoryCtx ctx = new InMemoryCtx(kp);
-        EventProducer producer = EventProducer.wrap(ctx);
+        // Phase N3 — CarveMigrator forwards opaque source-adapter rows ; SelfManaged posture.
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
 
         List<EventSource.RawRecord> rows =
                 List.of(
@@ -174,7 +175,8 @@ class CarveMigratorIntegrationTest {
         g.initialize(new ECGenParameterSpec("secp256r1"));
         KeyPair kp = g.generateKeyPair();
         InMemoryCtx ctx = new InMemoryCtx(kp);
-        EventProducer producer = EventProducer.wrap(ctx);
+        // Phase N3 — CarveMigrator forwards opaque source-adapter rows ; SelfManaged posture.
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
 
         CarveMigrator m = new CarveMigrator(new FixedSource(List.of()), producer);
         CarveMigrator.MigrationResult result = m.run();

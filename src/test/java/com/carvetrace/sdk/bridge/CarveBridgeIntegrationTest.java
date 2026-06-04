@@ -176,7 +176,10 @@ class CarveBridgeIntegrationTest {
         g.initialize(new ECGenParameterSpec("secp256r1"));
         KeyPair kp = g.generateKeyPair();
         InMemoryCtx ctx = new InMemoryCtx(kp);
-        EventProducer producer = EventProducer.wrap(ctx);
+        // Phase N3 — CarveBridge forwards opaque source-adapter bytes ; SelfManaged is the
+        // honest posture for that integration (the source-adapter contract puts PII handling
+        // upstream of the SDK).
+        EventProducer producer = EventProducer.wrap(ctx).acknowledgePiiSelfManaged();
 
         List<EventSource.RawRecord> records =
                 List.of(

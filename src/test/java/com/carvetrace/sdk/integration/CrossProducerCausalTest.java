@@ -122,8 +122,8 @@ class CrossProducerCausalTest {
         // Two independent producer chains (e.g., payments + audits)
         Ctx paymentsCtx = new Ctx("payments", generateKey());
         Ctx auditsCtx = new Ctx("audits", generateKey());
-        EventProducer payments = EventProducer.wrap(paymentsCtx);
-        EventProducer audits = EventProducer.wrap(auditsCtx);
+        EventProducer payments = EventProducer.wrap(paymentsCtx).acknowledgePiiSelfManaged();
+        EventProducer audits = EventProducer.wrap(auditsCtx).acknowledgePiiSelfManaged();
 
         // Payment producer writes a payment event
         CarveEvent payment =
@@ -163,9 +163,9 @@ class CrossProducerCausalTest {
         Ctx orderCtx = new Ctx("orders", generateKey());
         Ctx inventoryCtx = new Ctx("inventory", generateKey());
         Ctx shippingCtx = new Ctx("shipping", generateKey());
-        EventProducer orders = EventProducer.wrap(orderCtx);
-        EventProducer inventory = EventProducer.wrap(inventoryCtx);
-        EventProducer shipping = EventProducer.wrap(shippingCtx);
+        EventProducer orders = EventProducer.wrap(orderCtx).acknowledgePiiSelfManaged();
+        EventProducer inventory = EventProducer.wrap(inventoryCtx).acknowledgePiiSelfManaged();
+        EventProducer shipping = EventProducer.wrap(shippingCtx).acknowledgePiiSelfManaged();
 
         CarveEvent order = orders.write().payload("order-123".getBytes()).send();
         CarveEvent stock = inventory.write().payload("inv-confirmed".getBytes()).send();
@@ -173,7 +173,7 @@ class CrossProducerCausalTest {
 
         // Aggregation producer (e.g., billing) emits ONE event that references all three
         Ctx billingCtx = new Ctx("billing", generateKey());
-        EventProducer billing = EventProducer.wrap(billingCtx);
+        EventProducer billing = EventProducer.wrap(billingCtx).acknowledgePiiSelfManaged();
         CarveEvent invoice =
                 billing.write()
                         .payload("invoice-finalized".getBytes())

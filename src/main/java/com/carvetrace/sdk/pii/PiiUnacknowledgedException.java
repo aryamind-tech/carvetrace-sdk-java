@@ -51,4 +51,25 @@ public final class PiiUnacknowledgedException extends RuntimeException {
                 + " before serialization) or .acknowledgePiiSelfManaged() (you have"
                 + " pseudonymized upstream and accept responsibility).";
     }
+
+    /**
+     * CARVETRACE.FORGEABILITY Phase N3 (2026-06-04) — refuse {@code payload(byte[])} writes when
+     * the producer has no PII posture. byte[] is opaque-to-SDK by definition ; the SDK cannot
+     * inspect the type or check the registry. The caller MUST explicitly accept responsibility for
+     * PII via {@link com.carvetrace.sdk.pii.PiiPosture.SelfManaged} (typically by calling {@code
+     * producer.acknowledgePiiSelfManaged()}).
+     *
+     * <p>{@link com.carvetrace.sdk.pii.PiiPosture.Pseudonymizing} is NOT allowed with byte[]
+     * because the SDK has no descriptor to walk — the typed {@code payload(Message)} overload is
+     * the only path that supports auto-pseudonymization.
+     */
+    public static PiiUnacknowledgedException forOpaqueBytes(String reason) {
+        return new PiiUnacknowledgedException(reason);
+    }
+
+    private PiiUnacknowledgedException(String reason) {
+        super(reason);
+        this.messageFullName = "(opaque byte[] payload)";
+        this.piiFields = Set.of();
+    }
 }

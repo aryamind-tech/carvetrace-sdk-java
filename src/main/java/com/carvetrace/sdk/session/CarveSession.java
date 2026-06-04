@@ -106,9 +106,13 @@ public final class CarveSession implements Closeable {
                         .setExpectedEndHlc(now + t.toMillis())
                         .putAllMetadata(meta);
         AiSessionEvent envelope = AiSessionEvent.newBuilder().setStarted(started).build();
+        // CARVETRACE.FORGEABILITY Phase N3 (2026-06-04) — typed payload(Message) path : runs the
+        // PII registry check against AiSessionEvent's descriptor + derives the canonical
+        // schema_hash. The .schemaHash(AI_SESSION_EVENT) call is preserved for clarity ; the
+        // SCHEMA_INTEGRITY Phase 1 derive-and-assert at send() proves they agree byte-for-byte.
         EventHash startedHash =
                 producer.write()
-                        .payload(envelope.toByteArray())
+                        .payload(envelope)
                         .eventType(SCHEMA_TAG_STARTED)
                         .schemaHash(LifecycleSchemaHashes.AI_SESSION_EVENT)
                         .send()
@@ -161,8 +165,9 @@ public final class CarveSession implements Closeable {
                         .setReason(EndReason.NORMAL)
                         .build();
         AiSessionEvent envelope = AiSessionEvent.newBuilder().setEnded(ended).build();
+        // Phase N3 — typed payload(Message) ; see start() for rationale.
         producer.write()
-                .payload(envelope.toByteArray())
+                .payload(envelope)
                 .eventType(SCHEMA_TAG_ENDED)
                 .schemaHash(LifecycleSchemaHashes.AI_SESSION_EVENT)
                 .intendedAfter(startHash)

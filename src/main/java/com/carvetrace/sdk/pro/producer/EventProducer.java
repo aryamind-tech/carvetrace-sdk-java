@@ -269,11 +269,49 @@ public final class EventProducer {
          * #contentRef}.
          *
          * <p>This overload takes pre-serialised bytes. The SDK cannot inspect the type of the
-         * payload from raw bytes and therefore does NOT apply the {@link PiiPosture} guardrail
-         * here. Prefer {@link #payload(Message)} for proto payloads so the registry check fires.
+         * payload from raw bytes and therefore cannot run the typed-path {@link PiiPosture}
+         * guardrail.
+         *
+         * <p><b>CARVETRACE.FORGEABILITY Phase N3 (2026-06-04)</b> — pre-N3 the byte[] hatch
+         * silently bypassed PII enforcement, which on a high-risk-recruitment / EU AI Act product
+         * is a data-governance liability independent of the (lower) forgeability angle. Post-N3 the
+         * producer's PII posture MUST be set explicitly before a byte[] write :
+         *
+         * <ul>
+         *   <li>{@code piiPosture == null} → {@link PiiUnacknowledgedException} (no posture
+         *       declared ; the SDK refuses to be the silent path for opaque bytes)
+         *   <li>{@link PiiPosture.Pseudonymizing} → {@link PiiUnacknowledgedException}
+         *       (auto-pseudonymization needs a descriptor — byte[] has none ; callers must use the
+         *       typed {@link #payload(Message)} overload)
+         *   <li>{@link PiiPosture.SelfManaged} → ALLOWED (caller has accepted responsibility for
+         *       upstream PII handling)
+         * </ul>
+         *
+         * <p>Prefer {@link #payload(Message)} for proto payloads so the registry check fires.
          */
         public WriteRequestBuilder payload(byte[] payload) {
-            this.payload = Objects.requireNonNull(payload, "payload");
+            Objects.requireNonNull(payload, "payload");
+            if (producer.piiPosture == null) {
+                throw PiiUnacknowledgedException.forOpaqueBytes(
+                        "payload(byte[]) requires an explicit PiiPosture on the producer because"
+                                + " the SDK cannot inspect the proto type of opaque bytes. Call"
+                                + " producer.acknowledgePiiSelfManaged() if you have pseudonymized"
+                                + " upstream, or use the typed payload(Message) overload (which"
+                                + " runs the registry check) instead. The chain is immutable —"
+                                + " clear-text PII written here cannot be deleted.");
+            }
+            if (producer.piiPosture instanceof PiiPosture.Pseudonymizing) {
+                throw PiiUnacknowledgedException.forOpaqueBytes(
+                        "payload(byte[]) is not compatible with the Pseudonymizing PII posture :"
+                                + " auto-pseudonymization needs a proto descriptor to walk, which"
+                                + " raw bytes do not provide. Either switch to the typed"
+                                + " payload(Message) overload (the SDK will pseudonymize the"
+                                + " registered @PII fields automatically) or, if these bytes are"
+                                + " already pseudonymized upstream, call"
+                                + " producer.acknowledgePiiSelfManaged() to declare that.");
+            }
+            // PiiPosture.SelfManaged — caller has acknowledged responsibility for upstream PII.
+            this.payload = payload;
             return this;
         }
 
