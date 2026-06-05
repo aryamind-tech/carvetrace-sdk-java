@@ -122,15 +122,22 @@ public final class AiInferenceEventDecoder implements PayloadDecoder {
                         reasonCodes,
                         rationaleSummary);
 
-        // References : the payload SHA-256 already covers the signed proto, which now embeds
-        // input_blob_hash + output_blob_hash + governing_policy_hash when supplied. Renderers
-        // that want to surface those bytes-32 hashes individually can do so by re-parsing the
-        // proto at render time — this decoder keeps the existing References shape.
+        // CARVETRACE.LAW_INDEPENDENCE Phase D4 (parity surfacing) — populate the three
+        // References slots from the signed inference fields so the per-decision dossier can
+        // render the InferTrust-parity tuple (model_binary_hash / input_feature_hash /
+        // policy_hash) WITHOUT re-parsing the chain at render time. Each slot is hex when the
+        // raw bytes are non-empty, "" otherwise — the renderer omits empty rows so it never
+        // fabricates a hash that isn't on the signed payload.
         References references =
                 new References(
-                        "",
+                        payload.getInputBlobHash().isEmpty()
+                                ? ""
+                                : DecoderSupport.hex(payload.getInputBlobHash().toByteArray()),
                         DecoderSupport.hex(payload.getModelVersionHash().toByteArray()),
-                        "",
+                        payload.getGoverningPolicyHash().isEmpty()
+                                ? ""
+                                : DecoderSupport.hex(
+                                        payload.getGoverningPolicyHash().toByteArray()),
                         DecoderSupport.payloadSha256Hex(event.payload()));
 
         return List.of(
